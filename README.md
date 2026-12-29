@@ -4,23 +4,22 @@
 
 AI Change Reviewer tells you which checks still apply to the working tree, which files changed outside the agreed scope, and where a test may have been weakened. It works on changes from people, Codex, Claude Code, Cursor, or any other editor.
 
-[![Node 22+](https://img.shields.io/badge/node-22%2B-155b48)](https://nodejs.org/) [![License MIT](https://img.shields.io/badge/license-MIT-185456)](LICENSE) ![Zero runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-185456)
+[![Tests](https://github.com/theihtishaam/ai-change-reviewer/actions/workflows/test.yml/badge.svg)](https://github.com/theihtishaam/ai-change-reviewer/actions/workflows/test.yml) [![Node 22+](https://img.shields.io/badge/node-22%2B-155b48)](https://nodejs.org/) [![License MIT](https://img.shields.io/badge/license-MIT-185456)](LICENSE) ![Zero runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-185456)
 
 ## Try a report
 
-With Node.js 22+ and Git installed, run the sample from the source checkout. There is no build step.
+With Node.js 22+ and Git, try the [tested release](https://github.com/theihtishaam/ai-change-reviewer/releases/tag/v1.0.0) directly from GitHub. There is no build step.
 
 ```sh
-git clone https://github.com/theihtishaam/ai-change-reviewer.git
-cd ai-change-reviewer
-node cli.mjs demo --format html --out ../sample-review.html
+npm install --global https://github.com/theihtishaam/ai-change-reviewer/releases/download/v1.0.0/theihtisham-ai-change-reviewer-1.0.0.tgz
+acr demo --format html --out sample-review.html
 ```
+
+Prefer a one-time preview? Download [theihtisham-ai-change-reviewer-1.0.0.tgz](https://github.com/theihtishaam/ai-change-reviewer/releases/download/v1.0.0/theihtisham-ai-change-reviewer-1.0.0.tgz) and run `npm exec --yes --package=./theihtisham-ai-change-reviewer-1.0.0.tgz -- acr demo` in the download folder.
 
 Open `sample-review.html` in a browser. The sample has a passing lint check, a stale checkout test and a missing integration check. The agent also touched production settings outside its assignment.
 
 [![Sample report showing a scope violation, skipped test and stale checkout result](https://raw.githubusercontent.com/theihtishaam/ai-change-reviewer/main/docs/preview.png)](docs/preview.png)
-
-To try the installed command directly from GitHub, run `npx --yes github:theihtishaam/ai-change-reviewer demo`. For a local install from your clone, run `npm install -g .` and then use `acr` from your project's Git root.
 
 ## Check a real change
 
@@ -37,6 +36,24 @@ acr review --allow src/checkout --allow test --require unit --strict
 3. **Review again after the last edit.** Even a previously successful check becomes stale if the fingerprint differs. Rerun that check on the version you intend to ship.
 
 The reviewer uses local Git and deterministic rules. No model key, account, background service or uploaded diff is required. The name refers to the changes you are reviewing. The tool cannot identify who wrote a line.
+
+### Watch a passing check go stale
+
+In a disposable folder, create a tiny project. These commands use Node to write two example files and work in PowerShell and Bash.
+
+```sh
+mkdir acr-example
+cd acr-example
+git init
+node -e "require('node:fs').writeFileSync('total.cjs','module.exports = 42')"
+node -e "require('node:fs').writeFileSync('total.test.cjs','require(\x27node:assert/strict\x27).equal(require(\x27./total.cjs\x27),42)')"
+acr check unit -- node --test total.test.cjs
+acr review --require unit --strict
+node -e "require('node:fs').writeFileSync('total.cjs','module.exports = 41')"
+acr review --require unit --strict
+```
+
+The first review sees a current pass. The second exits 1 with a **stale** result. Running the check again exposes a failed assertion. No test ran during either review.
 
 ## Understand the result
 
