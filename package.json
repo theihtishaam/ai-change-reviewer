@@ -1,0 +1,52 @@
+{
+  "name": "@theihtisham/ai-change-reviewer",
+  "version": "1.0.0",
+  "description": "Review AI coding changes locally, catch scope creep and weakened tests, and see whether checks still match your current files.",
+  "type": "module",
+  "bin": {
+    "acr": "./cli.mjs",
+    "ai-change-reviewer": "./cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "lib/*.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "demo": "node cli.mjs demo",
+    "review": "node cli.mjs review",
+    "prepublishOnly": "npm test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "author": "Ihtisham Ahmad",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/theihtishaam/ai-change-reviewer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/theihtishaam/ai-change-reviewer/issues"
+  },
+  "homepage": "https://github.com/theihtishaam/ai-change-reviewer#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "ai-code-review",
+    "coding-agents",
+    "git",
+    "codex",
+    "claude-code",
+    "agent-verification",
+    "testing",
+    "code-review",
+    "developer-tools",
+    "local-first",
+    "cli",
+    "continuous-integration"
+  ]
+}

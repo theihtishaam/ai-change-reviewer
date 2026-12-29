@@ -1,0 +1,5 @@
+node_modules/
+.ai-change-reviewer/
+*.tgz
+coverage/
+.DS_Store
