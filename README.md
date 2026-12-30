@@ -1,10 +1,71 @@
 # AI Change Reviewer
 
-**An agent simplified a test. It still passes. Which bugs would it miss now?**
+**The agent's patch passed. Will the changes you actually keep pass too?**
 
-AI Change Reviewer checks local Git changes for outdated test results, edits outside the requested scope and signs of weaker tests. For SQLite saves, you can also run the old and proposed tests against the same three storage faults and see which mistakes now go unnoticed. No account, model or uploaded diff is needed.
+Review files side by side, accept part of a change, and test that exact selection in a clean copy. If the selection fails, you can ask which omitted edits make your check pass again. The dashboard runs offline with no account, model or uploaded diff.
 
 [![Tests](https://github.com/theihtishaam/ai-change-reviewer/actions/workflows/test.yml/badge.svg)](https://github.com/theihtishaam/ai-change-reviewer/actions/workflows/test.yml) [![Node 22+](https://img.shields.io/badge/node-22%2B-155b48)](https://nodejs.org/) [![License MIT](https://img.shields.io/badge/license-MIT-185456)](LICENSE) ![Zero runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-185456)
+
+## Review a change in your browser
+
+Use Node.js 22+ and Git. From a source checkout, replace `acr` with `node cli.mjs`.
+
+```sh
+npm install --global @theihtisham/ai-change-reviewer
+acr dashboard --demo
+```
+
+Open the printed file URL. In the sample checkout, accept the retry limit change and reject the debug log. Switch to **Result** to see which lines will ship. Try **Undo**, attach a note and download the patch. The example includes a skipped test, a production setting and stale check evidence.
+
+[![Reviewing two separate edits to one checkout file, with one accepted and one rejected](https://raw.githubusercontent.com/theihtishaam/ai-change-reviewer/main/docs/dashboard.png)](https://github.com/theihtishaam/ai-change-reviewer/blob/main/docs/review-dashboard.html)
+
+In a real project, run this from the working tree root. Use the second form to check an assignment against a specific local revision.
+
+```sh
+acr dashboard
+acr dashboard --base origin/main --allow src --allow test --require unit --out ../review.html
+```
+
+| In the dashboard | What you can do |
+| --- | --- |
+| Changed files | Search current and previous paths, filter by decision, notes or findings, and jump to a flagged line. |
+| Split, Unified, Full file | Read changed lines in context, or expand both full versions. The highlighted text includes line numbers and missing final newlines. |
+| Accept / Reject | Decide by file or by change block (a Git hunk). Creations, deletions, renames and permission changes stay together. File decisions override their individual blocks. |
+| Result | Compare the original file to the version with only accepted edits. A rejected removal keeps the original lines. |
+| Save review / Load review | Save decisions, file paths and notes as JSON. Load them into the same snapshot later. The browser keeps unsaved edits in memory only. |
+| Export patch | Preview and download just the accepted edits. Neither the working tree nor the Git index is changed. Apply the patch only to a clean copy of the displayed base after reviewing it. |
+
+Use **/** to search, **J** and **K** to switch files, **N** to reach the next pending change and **Ctrl+Z** or **⌘+Z** to undo. Regenerate the dashboard after editing your project.
+
+**Treat the HTML like a copy of your source.** It can contain unchanged lines from both versions. Store it outside the checkout, keep it private and remove it when finished. The reviewer withholds likely credentials, sensitive paths, binary files, links and files over 4 MiB. The combined preview budget is 8 MiB and 100,000 lines. A withheld file stays listed with a reason and cannot enter the patch. The filters can miss secrets or hide harmless text. The ordinary `acr review` reports omit source excerpts.
+
+## Verify only the changes you accepted
+
+Save the dashboard's decisions as `../review.json`. Run a trusted test at the project root. Use the same `--base` as the dashboard if you selected one.
+
+```sh
+acr verify --review ../review.json --out ../verification.json -- node --test
+```
+
+Open **Verify selection → Load verification** to inspect the result. Changed files or a different set of accepted edits invalidate the result. Use a fresh name for each output file. The CLI also supports `--format json` for automation.
+
+**Optional diagnosis runs rejected and pending code.** Enable it only when you trust the complete change. Repeat any `--allow` restrictions so the diagnostic run can enforce your intended scope.
+
+```sh
+acr verify --review ../review.json --diagnose --max-trials 8 --out ../diagnosis.json -- node --test
+```
+
+The example below shows a caller now passing an entire item to a price helper. The accepted caller fails with the old helper. Restoring the conversion fixes the subtotal. An unrelated label change can stay out.
+
+[![A failed selection, a passing full change, and a confirmed candidate pointing to the missing price conversion](https://raw.githubusercontent.com/theihtishaam/ai-change-reviewer/main/docs/verification.png)](https://github.com/theihtishaam/ai-change-reviewer/blob/main/test/selected-result.test.mjs)
+
+- Each trial starts with regular files from the Git base and applies the selected patch to a temporary index. Your command runs in a fresh directory without Git metadata, ignored files or locally installed dependencies. No install or shell is added. Use a directly executable command that works in that environment.
+- The command runs with your account and environment. **A temporary directory is not a sandbox.** Commands may access other files and services. Use trusted projects, decision records and tests. The default 30-second timeout applies to the direct child. Set `--timeout` in milliseconds from 100 to 600000.
+- Diagnosis repeats the failure, checks the complete patch, then tries additions while keeping accepted edits fixed. It confirms a passing candidate twice. It skips the full control for incomplete content, high findings or omitted edits to recognized tests and command files. This cannot detect every way a configuration or helper changes what a test executes.
+- The default budget is eight trials including controls and confirmation. Set `--max-trials` from 1 to 32. A budget can run out. A suggestion is evidence for the supplied command, not proof of a unique cause or the smallest possible fix. Review it and run the check again.
+- Exit **0** means the selected command passed, **1** means the selection failed even if a candidate passed, and **2** means invalid input or an unresolved verification. A clean result does not establish coverage. Imported JSON is unsigned. Rerun trusted checks for an independent release decision.
+
+See [the experiment and related tools](https://github.com/theihtishaam/ai-change-reviewer/blob/main/docs/selection-evidence.md) for a reproducible comparison.
 
 ## Challenge a passing test
 
@@ -17,7 +78,7 @@ In the [game checkpoint example](examples/progress/save.mjs), an edit removes on
 | Progress moves to another player | Fails | Fails |
 | Correct player, wrong level | Fails | **Passes twice** |
 
-The reviewer returns exit code 1 and shows the missing check. See the [standalone comparison report](docs/save-challenge.html). To run the example yourself, use Node.js 22.13 or later with `node:sqlite` enabled from this 1.1.0 source checkout. No install is required.
+The reviewer returns exit code 1 and shows the missing check. See the [standalone comparison report](docs/save-challenge.html). To run the example yourself, use Node.js 22.13 or later with `node:sqlite` enabled from this source checkout. No install is required.
 
 ```sh
 node cli.mjs challenge --schema examples/progress/schema.sql --table progress --key player --field checkpoint --compare -- node examples/progress/save.mjs original --vs node examples/progress/save.mjs proposed
@@ -51,14 +112,11 @@ With `--compare`, provide two explicit commands separated by `--vs`. The exit co
 
 ## Try a Git review
 
-With Node.js 22+ and Git, try the [1.0.0 release](https://github.com/theihtishaam/ai-change-reviewer/releases/tag/v1.0.0) directly from GitHub. That release includes the Git review commands below. The save challenge requires 1.1.0.
+For a source-free report with a summary of the checks and findings, run the following after installation.
 
 ```sh
-npm install --global https://github.com/theihtishaam/ai-change-reviewer/releases/download/v1.0.0/theihtisham-ai-change-reviewer-1.0.0.tgz
 acr demo --format html --out sample-review.html
 ```
-
-Prefer a one-time preview? Download [theihtisham-ai-change-reviewer-1.0.0.tgz](https://github.com/theihtishaam/ai-change-reviewer/releases/download/v1.0.0/theihtisham-ai-change-reviewer-1.0.0.tgz) and run `npm exec --yes --package=./theihtisham-ai-change-reviewer-1.0.0.tgz -- acr demo` in the download folder.
 
 Open `sample-review.html` in a browser. The sample has a passing lint check, a stale checkout test and a missing integration check. The agent also touched production settings outside its assignment.
 

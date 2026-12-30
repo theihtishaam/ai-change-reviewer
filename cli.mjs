@@ -1,10 +1,20 @@
 #!/usr/bin/env node
+import { randomUUID } from 'node:crypto';
 import { writeFileSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { inspect } from './lib/review.mjs';
+import { inspect, inspectDashboard } from './lib/review.mjs';
 import { runCheck } from './lib/evidence.mjs';
 import { demo, review } from './lib/decision.mjs';
 import { html, markdown } from './lib/report.mjs';
+
+// Load the interactive view and its synthetic source only on demand.
+const { dashboardHtml } = process.argv[2] === 'dashboard' ? await import('./lib/dashboard.mjs') : {};
+const { dashboardDemo } = process.argv[2] === 'dashboard' && process.argv.includes('--demo')
+  ? await import('./lib/dashboard-demo.mjs') : {};
+const verification = process.argv[2] === 'verify' ? await import('./lib/verify-cli.mjs') : null;
 
 // Keep SQLite out of ordinary review, including on earlier Node 22 releases.
 const wantsChallenge = process.argv[2] === 'challenge';
@@ -15,6 +25,9 @@ const challenge = canChallenge ? await import('./lib/challenge.mjs') : null;
 const help = `AI Change Reviewer    •    local Git review, no account required
 
   acr demo                              Inspect an illustrative report
+  acr dashboard --demo                  Try an interactive offline review
+  acr dashboard                         Review before and after, accept or reject edits
+  acr verify --help                     Test accepted changes in a temporary folder
   acr review                            Compare your working tree with HEAD
   acr check unit -- node --test         Record a user-selected command's exit status
   acr review --require unit --strict    Check the current version before handoff
@@ -30,9 +43,33 @@ const help = `AI Change Reviewer    •    local Git review, no account required
                    a changed tree without any recorded checks
   --version        Print the installed version
 
-Run review and check at the repository root. Review reads files locally.
-Only check and challenge execute commands. Use trusted projects and tests only.
+Run dashboard, review and check at the repository root. Keep dashboards private
+because they contain source code. See acr dashboard --help for details.
+Only check, verify and challenge execute commands. Use trusted projects and tests only.
 Exit zero does not prove coverage.`;
+
+const dashboardHelp = `AI Change Reviewer  /  offline dashboard
+
+  acr dashboard --demo
+  acr dashboard [--base REF] [--allow PATH] [--require NAME] [--strict]
+  acr dashboard --out ../my-review.html
+
+Open the printed file URL in your browser. Review each file and change, then
+export the accepted patch. Decisions leave your working tree and index alone.
+Regenerate the snapshot after edits. No server or account is required.
+Save the decisions JSON outside the project to test the accepted changes.
+See acr verify --help before running a trusted command.
+
+  --demo          Use a synthetic checkout example without reading your project
+  --out FILE      Create a new HTML file instead of a unique temporary file
+  --base REF      Select a local revision for comparison (default HEAD)
+  --allow PATH    Flag edits outside your intended files or directories (repeatable)
+  --require NAME  Expect a current passing check (repeatable)
+  --strict        Also exit 1 on high findings, failed, stale or missing checks,
+                  or changes without any recorded checks
+
+The HTML contains source code, including unchanged lines. Keep it private and
+outside your repository or in an ignored directory. Delete it when finished.`;
 
 const printable = text => String(text).replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, '?');
 function terminal(report) {
@@ -61,16 +98,18 @@ async function main([command = 'review', ...args]) {
     if (!challenge) throw new Error('Challenge requires Node.js 22.13+ with node:sqlite enabled.');
     return challenge.runChallenge(args);
   }
-  if (!['review', 'demo', 'check'].includes(command)) throw new Error('Use acr review, acr demo, acr check or acr challenge. See acr --help.');
-  const run = command === 'check', delimiter = args.indexOf('--');
+  if (command === 'verify') return verification.runVerify(args);
+  if (!['review', 'demo', 'check', 'dashboard'].includes(command)) throw new Error('Use acr review, acr dashboard, acr verify, acr demo, acr check or acr challenge. See acr --help.');
+  const run = command === 'check', dashboard = command === 'dashboard', delimiter = args.indexOf('--');
   if (run && delimiter < 0) throw new Error('Specify a check name and an explicit command after --.');
   const { values, positionals } = parseArgs({
     args: run ? args.slice(0, delimiter) : args, allowPositionals: run,
     options: { help: { type: 'boolean', short: 'h' }, base: { type: 'string', default: 'HEAD' },
-      ...(!run && { format: { type: 'string', default: 'text' }, out: { type: 'string' }, strict: { type: 'boolean' },
+      ...(dashboard ? { demo: { type: 'boolean' } } : !run && { format: { type: 'string', default: 'text' } }),
+      ...(!run && { out: { type: 'string' }, strict: { type: 'boolean' },
         allow: { type: 'string', multiple: true }, require: { type: 'string', multiple: true } }) },
   });
-  if (values.help) return console.log(help);
+  if (values.help) return console.log(dashboard ? dashboardHelp : help);
   const cwd = process.cwd();
   if (run) {
     if (positionals.length !== 1) throw new Error('Name one check, e.g. acr check unit -- node --test');
@@ -79,15 +118,23 @@ async function main([command = 'review', ...args]) {
     if (result.status !== 'passed') process.exitCode = 1;
     return;
   }
-  if (command === 'demo' && (values.require || values.allow || values.base !== 'HEAD')) throw new Error('Use review to analyse your own files.');
-  const report = command === 'demo' ? demo() : review(cwd, values);
+  const example = command === 'demo' || values.demo;
+  if (example && (values.require || values.allow || values.base !== 'HEAD')) {
+    throw new Error('Use ' + (dashboard ? 'acr dashboard without --demo' : 'acr review') + ' to analyse your own files.');
+  }
+  const report = example ? (dashboard ? dashboardDemo() : demo()) : review(cwd, values, dashboard ? inspectDashboard : inspect);
   const formats = new Map([['html', html], ['markdown', markdown], ['text', terminal], ['json', data => JSON.stringify(data, null, 2) + '\n']]);
-  const render = formats.get(values.format);
+  const render = dashboard ? dashboardHtml : formats.get(values.format);
   if (!render) throw new Error('Use --format text, markdown, html or json.');
   const content = render(report);
-  if (values.out !== undefined) {
-    writeFileSync(values.out, content, { flag: 'wx', mode: 0o600 });
-    console.log('Created ' + printable(values.out) + ' | ' + report.verdict);
+  if (dashboard || values.out !== undefined) {
+    const target = values.out ?? join(tmpdir(), 'acr-dashboard-' + randomUUID() + '.html');
+    writeFileSync(target, content, { flag: 'wx', mode: 0o600 });
+    if (dashboard) {
+      console.log((example ? 'Demo dashboard' : 'Dashboard') + ' | ' + report.verdict + ' | Open in a browser');
+      console.log(pathToFileURL(target).href);
+      if (!example) console.log('Contains source code. Keep this file private and delete it when finished.');
+    } else console.log('Created ' + printable(target) + ' | ' + report.verdict);
   } else process.stdout.write(content);
   if (values.strict && (report.verdict === 'blocked' || (report.files.length && !report.checks.length))) process.exitCode = 1;
 }

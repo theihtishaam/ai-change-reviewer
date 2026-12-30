@@ -1,7 +1,7 @@
 {
   "name": "@theihtisham/ai-change-reviewer",
-  "version": "1.1.0",
-  "description": "Review local Git changes, detect stale checks and challenge passing SQLite tests with dropped, misplaced and corrupted saves.",
+  "version": "1.2.0",
+  "description": "Review Git changes in an offline dashboard, export accepted edits and test that exact selection in a clean copy. Check for stale tests and silent SQLite save failures.",
   "type": "module",
   "bin": {
     "acr": "./cli.mjs",
@@ -12,12 +12,14 @@
     "lib/*.mjs",
     "examples/progress",
     "docs/save-challenge.html",
+    "docs/review-dashboard.html",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
     "test": "node --test",
     "demo": "node cli.mjs demo",
+    "demo:dashboard": "node cli.mjs dashboard --demo",
     "demo:challenge": "node cli.mjs challenge --demo",
     "review": "node cli.mjs review",
     "prepublishOnly": "npm test"
@@ -49,6 +51,9 @@
     "sqlite",
     "fault-injection",
     "code-review",
+    "git-diff",
+    "patch",
+    "review-dashboard",
     "developer-tools",
     "local-first",
     "cli",
