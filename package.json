@@ -1,7 +1,7 @@
 {
   "name": "@theihtisham/ai-change-reviewer",
-  "version": "1.3.0-rc.2",
-  "description": "Review Git edits offline, test the exact changes you keep, and replay an observed failure to see if a revised test still catches it.",
+  "version": "1.4.0-rc.1",
+  "description": "Review coding agent edits offline. Replay a bug across branches, compare fixes against requirements and verify what actually ships.",
   "type": "module",
   "bin": {
     "acr": "./cli.mjs",
@@ -13,17 +13,31 @@
     "examples/progress",
     "examples/dbm",
     "docs/bug-replay.html",
-    "docs/bug-replay.md",
     "docs/bug-replay.png",
-    "docs/agent-clients.md",
-    "docs/agent-review.md",
     "docs/agent-review.html",
     "docs/agent-review.png",
     "docs/preview.png",
     "docs/save-challenge.html",
     "docs/review-dashboard.html",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "examples/arena",
+    "docs/merge-lab.html",
+    "docs/agent-clients.md",
+    "docs/agent-review.md",
+    "docs/bug-replay.md",
+    "docs/selection-evidence.md",
+    "docs/protect.md",
+    "docs/clients.md",
+    "docs/audit.md",
+    "docs/live.md",
+    "docs/visual.md",
+    "docs/arena.md",
+    "docs/reduce.md",
+    "docs/merge-lab.png",
+    "docs/arena.png",
+    "docs/visual-comparison.png",
+    "docs/visual.html"
   ],
   "scripts": {
     "test": "node --test",
@@ -34,7 +48,10 @@
     "demo:challenge": "node cli.mjs challenge --demo",
     "demo:replay": "node cli.mjs replay --demo invoice",
     "review": "node cli.mjs review",
-    "prepublishOnly": "npm test"
+    "prepublishOnly": "npm test",
+    "demo:lab": "node cli.mjs lab --demo",
+    "demo:arena": "node cli.mjs arena --demo",
+    "demo:audit": "node cli.mjs audit --demo"
   },
   "engines": {
     "node": ">=22"
@@ -73,6 +90,9 @@
     "developer-tools",
     "local-first",
     "cli",
-    "continuous-integration"
+    "continuous-integration",
+    "mutation-testing",
+    "review-evidence",
+    "agent-benchmark"
   ]
 }

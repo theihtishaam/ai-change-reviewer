@@ -1,45 +1,83 @@
 # AI Change Reviewer
 
-**Get a second opinion from any assistant. Test the exact changes you keep.**
+**Every AI says it works. AI Change Reviewer puts it to the test.**
 
-An agent changes a payment retry limit and adds a debug log in the same file. Keep the retry change, leave out the logging change, then run your check against that selection in a clean copy. If it fails, AI Change Reviewer can test which omitted edits restore a pass.
-
-[![An offline checkout review with separate agent recommendations for a retry limit and a debug log. Both changes are pending, with their own Accept and Reject buttons.](docs/agent-review.png)](docs/agent-review.html)
-
-**[Download the example HTML](docs/agent-review.html)** and open it in a browser. The example has four notes on a synthetic checkout. Each recommendation sits beside the change it refers to. Only your decisions put edits into the exported patch.
+Two branches pass CI. Each removes a different test for the same discount. Merge both and a customer can pay **$36 instead of $33** without a single test failing.
 
 [![Tests](https://github.com/theihtishaam/ai-change-reviewer/actions/workflows/test.yml/badge.svg)](https://github.com/theihtishaam/ai-change-reviewer/actions/workflows/test.yml) [![Node 22+](https://img.shields.io/badge/node-22%2B-155b48)](https://nodejs.org/) [![License MIT](https://img.shields.io/badge/license-MIT-185456)](LICENSE) ![Zero runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-185456)
 
-## Quick start with 1.3.0-rc.2
+**[Download the offline challenge](https://github.com/theihtishaam/ai-change-reviewer/raw/refs/heads/main/docs/merge-lab.html)** · [Compare two fixes](#compare-fixes-without-seeing-the-names) · [Review your own code](#review-your-own-code) · [Inspect the visual demo](https://github.com/theihtishaam/ai-change-reviewer/raw/refs/heads/main/docs/visual.html)
 
-Use Node.js 22 or newer and Git. Install the [verified GitHub prerelease](https://github.com/theihtishaam/ai-change-reviewer/releases/tag/v1.3.0-rc.2) directly, or [download the offline demo](https://github.com/theihtishaam/ai-change-reviewer/releases/download/v1.3.0-rc.2/agent-review.html). [All four CI jobs passed](https://github.com/theihtishaam/ai-change-reviewer/actions/runs/52660374043) on Windows and Ubuntu with Node.js 22 and 24.
+Save the HTML and open it in a browser. Predict the outcome, reveal the tests that caught the overcharge and try the **Fix arena** tab. The examples use synthetic code and run offline without an account or model key.
 
-```sh
-npm install --global https://github.com/theihtishaam/ai-change-reviewer/releases/download/v1.3.0-rc.2/theihtisham-ai-change-reviewer-1.3.0-rc.2.tgz
-acr dashboard --demo
-```
+[![All four normal runs passed. Two tests caught the bug originally, one caught it on each branch and none caught it after the merge.](docs/merge-lab.png)](docs/merge-lab.html)
 
-To try the current GitHub checkout without installing dependencies, run these commands.
+## Run the current GitHub build
 
-```sh
+The source version is **1.4.0-rc.1**. Use Node.js 22 or newer and Git 2.38 or newer for the merge exercise. The example creates temporary Git revisions and runs the healthy and faulty versions twice each. It takes a few seconds.
+
+~~~sh
 git clone https://github.com/theihtishaam/ai-change-reviewer.git
 cd ai-change-reviewer
-node cli.mjs dashboard --demo
-```
+node cli.mjs lab --demo
+~~~
 
-When the candidate is available on npm, install it with the `next` tag. To pin this version, replace `@theihtisham/ai-change-reviewer@next` with `@theihtisham/ai-change-reviewer@1.3.0-rc.2`.
+Open the printed file URL. To make the `acr` command available elsewhere, run `npm pack --ignore-scripts` here, then `npm install --global --ignore-scripts ./theihtisham-ai-change-reviewer-1.4.0-rc.1.tgz`. Or replace `acr` with `node /absolute/path/to/ai-change-reviewer/cli.mjs` throughout this guide. Check `acr --version` before using the new commands. [Earlier GitHub releases](https://github.com/theihtishaam/ai-change-reviewer/releases) and [npm versions](https://www.npmjs.com/package/@theihtisham/ai-change-reviewer?activeTab=versions) may differ from the source.
 
-```sh
-npm install --global "@theihtisham/ai-change-reviewer@next"
-acr --version
-acr dashboard --demo
-```
+## What changed
 
-Open the printed file URL. Press **A** for **Agent review**, preview the brief, then choose **Copy prompt**. Paste it into any assistant that accepts text and returns JSON. Paste its reply back into the dashboard and choose **Add notes**. Your decisions stay intact and **Undo** reverses the import.
+| Question | Start here | What you can inspect |
+| --- | --- | --- |
+| Did two good branches remove the last check for a bug? | [`acr protect --demo`](docs/protect.md) | Original, A, B and the merge, with the tests that caught a declared fault |
+| Did a test get weaker or did the requirement change? | [Compare protection](docs/protect.md) | Lost or moved checks, approved changes tied to a commit and inconclusive results |
+| Which agent’s fix actually works? | [`acr arena --demo`](docs/arena.md) | Blind comparison of commits and selected edits against the same examples |
+| Can I find an input that proves a reviewer wrong? | [Boundary probes and predictions](docs/arena.md#check-a-reviewers-predictions) | Measured outputs, confirmed and contradicted predictions, and a small failing input |
+| Is every ticket item covered? | [`--ticket` and `--allow`](docs/arena.md#define-the-expected-behavior) | Unverified requirements, failed cases and changes outside approved paths |
+| Will an old bug return with the next change? | [`--remember`, `--history` and `--holdout`](docs/arena.md) | Replayed failures and extra cases, with optional [Shadow Brain history](docs/arena.md#bring-in-previous-attempts) |
+| Can the patch be smaller? | [`acr reduce`](docs/reduce.md) | A separate patch and decisions, with a log of the edits omitted and retested |
+| Did tests disappear behind a successful exit? | [`acr audit --demo`](docs/audit.md) | Test counts, skipped checks, baseline drift, staged content, policy and detached signatures |
+| What changed on screen? | [`acr visual --demo`](docs/visual.md) | Screenshots, changed pixels, mobile overflow and replayed browser steps |
+| Can I watch an agent edit files? | [`acr live`](docs/live.md) | A local dashboard with snapshot history and explicit refresh |
+| Can I bring another assistant? | [`acr clients` and `acr ask`](docs/clients.md) | Local protocol checks, a trusted adapter or a manual JSON handoff |
+| Can others rerun the same comparison? | [`acr benchmark --demo`](examples/arena/checkout.json) | A public, versioned 13-case checkout benchmark and a [working adapter](examples/arena/adapter.mjs) |
 
-The dashboard works offline without a model or account. **Source sharing starts off.** The brief includes paths, change locations, findings and check counts. Inspect it before sharing, especially if you opt into changed lines and context.
+## Compare fixes without seeing the names
 
-From a source checkout, substitute `node /path/to/ai-change-reviewer/cli.mjs` for `acr`. For the **stable 1.2.0** dashboard, use the [GitHub archive](https://github.com/theihtishaam/ai-change-reviewer/releases/download/v1.2.0/theihtisham-ai-change-reviewer-1.2.0.tgz) or its [standalone demo](https://github.com/theihtishaam/ai-change-reviewer/releases/download/v1.2.0/review-dashboard.html). Agent review and Bug Replay are new in the 1.3.0 candidate.
+One fix gives the discount to ineligible orders. Another permits negative charges. Each passes **9 of 13** cases. The combined implementation passes **13 of 13**. These numbers come from three bundled JavaScript examples. Run actual candidate commits to evaluate your own agents.
+
+[![The arena compares three anonymous fixes on a zero-price order. One produces a negative total.](docs/arena.png)](docs/arena.md)
+
+~~~sh
+acr arena --demo --html checkout.html
+acr benchmark --init checkout.json
+~~~
+
+Select an input to see the expected answer and each actual result. Choose **Reveal names** when you are ready. On a real project, define the inputs and expected results independently, then provide an adapter that runs each candidate. The [worked example](docs/arena.md#run-your-first-real-comparison) includes a ticket, predictions, extra cases and a reference implementation.
+
+## See what users would see
+
+Both builds display a successful coupon message. Only one applies the discount. Drag the divider in the [downloadable visual comparison](https://github.com/theihtishaam/ai-change-reviewer/raw/refs/heads/main/docs/visual.html) to inspect the difference on desktop and mobile.
+
+[![Side-by-side checkout comparison with an applied coupon. The total changes from $33 to $36.](docs/visual-comparison.png)](docs/visual.md)
+
+Opening the saved example needs only a browser. Capturing your own local apps requires a separate [Playwright installation and a supported Chromium browser](docs/visual.md).
+
+## Review your own code
+
+Run these from the root of a Git checkout. Use `dashboard` for one offline snapshot or `live` to keep watching while you work.
+
+~~~sh
+acr dashboard --base HEAD
+acr live --base HEAD
+~~~
+
+Open the printed URL. Review files and individual edits, compare before and after, then export just the accepted changes. Save decisions and reports outside your checkout. The dashboard leaves your files and index untouched.
+
+[![An offline checkout review with separate agent recommendations for a retry limit and a debug log. Both changes are pending, with their own Accept and Reject buttons.](docs/agent-review.png)](docs/agent-review.html)
+
+Press **A** for **Agent review**. Preview the brief, choose **Copy prompt**, and paste it into an assistant that can return JSON. Paste the reply back and select **Add notes**. Only you decide which edits enter the patch. Use `acr clients` to check generated MCP launchers, or [connect a trusted local adapter](docs/clients.md). Launcher checks do not call vendor models.
+
+**Privacy and execution.** Source sharing starts off. Briefs still include paths and review metadata. Keep real dashboards, screenshots, patches, reports and private URLs local. A trusted adapter or command can read files and use the network. Temporary copies share your user permissions. Only run code you trust. A passing result applies to the specific cases and revisions tested.
 
 ## Choose how to review
 
@@ -47,7 +85,7 @@ From a source checkout, substitute `node /path/to/ai-change-reviewer/cli.mjs` fo
 | --- | --- |
 | Chat, web or offline assistant | Try `acr handoff --demo` and the [two-note JSON example](docs/agent-review.md#exchange-json-from-a-terminal). No client integration is required. |
 | Local MCP client | Run `acr doctor --client codex`, then `acr config --client codex --root /path/to/git`. Substitute your [client ID](docs/agent-clients.md). |
-| Codex with restricted subprocess access | Use [authenticated loopback HTTP](docs/agent-review.md#codex-over-local-http). This path worked with Codex CLI 0.174.0 on Windows. |
+| Codex with restricted subprocess access | Use [authenticated loopback HTTP](docs/agent-review.md#codex-over-local-http). Earlier checks used Codex CLI 0.174.0 on Windows. |
 | Multiple coding agents | Add the optional Shadow Brain launcher to check project-local retry history when sharing is enabled. |
 
 All 13 generated launcher pairs passed a disposable Git fixture. [See exactly what was tested](docs/agent-review.md#compatibility-checks), including the separate Codex, Claude Code and OpenCode client checks.
@@ -88,7 +126,7 @@ acr dashboard --base origin/main --allow src --allow test --require unit --out .
 | Accept / Reject | Decide by file or by change block (a Git hunk). Creations, deletions, renames and permission changes stay together. File decisions override their individual blocks. |
 | Result | Compare the original file to the version with only accepted edits. A rejected removal keeps the original lines. |
 | Agent review | Choose all edits or the current file. Copy a prompt, download a brief and import proposed notes. Review sensitive information before sharing. |
-| Bug Replay | In the 1.3.0 candidate, select two omitted edits, download a case template, run the explicit command and load the measured outcomes. |
+| Bug Replay | Select two omitted edits, download a case template, run the explicit command and load the measured outcomes. |
 | Save review / Load review | Save decisions, file paths and notes as JSON. Load them into the same snapshot later. The browser keeps unsaved edits in memory only. |
 | Export patch | Preview and download just the accepted edits. Neither the working tree nor the Git index is changed. Apply the patch only to a clean copy of the displayed base after reviewing it. |
 
@@ -246,7 +284,7 @@ Review does not execute code from the checkout. The **check** command runs the e
 
 Exit 0 means the command completed under the selected rules. A failed or stale `check` also exits 1. Usage or inspection errors exit 2.
 
-## Boundaries
+## Boundaries for working-tree review
 
 - Review compares the **final working tree** to the selected base. It includes non-ignored untracked files. A partially staged commit can differ from what you tested. Review a clean checkout of the intended revision to assess that revision alone.
 - Fingerprints cover the base, changed paths, modes and file content. Ignored files, environment variables, services and transient edits reverted between snapshots are outside that evidence. The command, its arguments and its output are not saved in the evidence records.
@@ -256,4 +294,4 @@ Exit 0 means the command completed under the selected rules. A failed or stale `
 
 ## Development
 
-Run `npm test` with Node.js 22 or newer and Git on your PATH. The tests use disposable Git repositories and the built-in Node test runner. [MIT License](LICENSE).
+Run `npm test` with Node.js 22 or newer and Git 2.38+ on your PATH. Tests create disposable repositories. To include browser tests, set `ACR_BROWSER_TESTS` to an absolute path to a trusted Playwright installation with Chrome available. See [the visual guide](docs/visual.md) for browser requirements. Use `npm pack --dry-run --ignore-scripts` to inspect the package. [MIT License](LICENSE).

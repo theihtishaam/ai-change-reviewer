@@ -1,0 +1,12 @@
+{
+  "format": "acr-cases/v1",
+  "cases": [
+    {
+      "id": "larger-coupon",
+      "requirement": "An eligible order below 500 cents must never be billed below zero after a 500-cent discount.",
+      "input": { "price": 250, "coupon": 500, "eligible": true },
+      "expected": 0,
+      "vary": { "price": { "from": 0, "to": 499 } }
+    }
+  ]
+}

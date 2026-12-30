@@ -1,0 +1,67 @@
+{
+  "format": "acr-cases/v1",
+  "cases": [
+    {
+      "id": "coupon",
+      "requirement": "Subtract one valid coupon, in cents, regardless of locale.",
+      "input": {
+        "price": 3600,
+        "coupon": 300,
+        "eligible": true,
+        "locale": "en-US"
+      },
+      "expected": 3300,
+      "vary": {
+        "locale": [
+          "ar-AE",
+          "de-DE"
+        ]
+      }
+    },
+    {
+      "id": "floor",
+      "requirement": "A coupon must never create a negative charge.",
+      "input": {
+        "price": 25,
+        "coupon": 300,
+        "eligible": true
+      },
+      "expected": 0,
+      "vary": {
+        "price": [
+          0,
+          1,
+          299,
+          300
+        ]
+      }
+    },
+    {
+      "id": "ineligible",
+      "requirement": "Ignore a coupon on an ineligible order.",
+      "input": {
+        "price": 1200,
+        "coupon": 200,
+        "eligible": false
+      },
+      "expected": 1200,
+      "vary": {
+        "coupon": [
+          1,
+          1200,
+          9999
+        ]
+      }
+    },
+    {
+      "id": "zero",
+      "requirement": "A zero coupon leaves the price unchanged.",
+      "input": {
+        "price": 99,
+        "coupon": 0,
+        "eligible": true
+      },
+      "expected": 99
+    }
+  ]
+}

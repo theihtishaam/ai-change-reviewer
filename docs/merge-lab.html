@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QquaGLJy8DLxhEdsn3Z0hfJZjrgde+9Vo/xiAmhNsfQ='; style-src 'sha256-l8whJ4hcA976dq09KtGAsCjfXFdwXGWNIljp0P+8+ec='; base-uri 'none'; form-action 'none'; connect-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Change Reviewer · Review lab</title><style>
+*{box-sizing:border-box}html{color-scheme:dark;--ink:#f0f5ff;--dim:#a0afc6;--mint:#50ebbf;--bad:#ff927f;--line:#2b394e;--surface:#142035}
+body{margin:0;background:#0b1322;color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif;min-height:100vh}
+header{border-bottom:1px solid var(--line);background:#0d1728}
+.wrap,main{width:min(1160px,92vw);margin:auto}
+.wrap,.row,nav,.brand,.actions,.stat,.flex{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wrap,.row,.stat{justify-content:space-between}
+.wrap{min-height:78px;padding:12px 0}.brand{font-weight:700;font-size:19px;letter-spacing:-.5px}
+.logo{background:var(--mint);color:#071f20;border-radius:11px;font:bold 22px/38px Consolas,monospace;width:38px;text-align:center}
+button{font:inherit;font-weight:600;color:inherit;cursor:pointer;border:1px solid #41536b;background:#1a2941;border-radius:9px;padding:10px 16px;transition:background .14s}
+button:hover{background:#314663}button:focus-visible{outline:3px solid #fbd576;outline-offset:3px}
+button.primary,button[aria-pressed=true]{color:#081d22;background:var(--mint);border-color:var(--mint)}
+nav{gap:5px;background:#091222;border:1px solid var(--line);padding:4px;border-radius:12px}
+nav button{background:none;border:1px solid transparent;font-size:14px;color:var(--dim);padding:8px 15px}
+nav button[aria-pressed=true]{color:var(--mint);background:#1b3740;border-color:#245553}
+.meta,.eyebrow,.pill,.number{font:600 12px/1.5 Consolas,"Courier New",monospace;letter-spacing:1.45px;text-transform:uppercase}
+.eyebrow{color:var(--mint);margin:0 0 9px}.meta{color:var(--dim);font-size:11px}
+main{padding:38px 0 16px}
+h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(32px,4.2vw,55px);line-height:1.1;letter-spacing:-.045em;font-weight:660;margin-bottom:12px}
+h2{font-size:23px;letter-spacing:-.5px;line-height:1.28}h3{font-size:18px}
+p,.hint{color:var(--dim)}.lead{font-size:18px;max-width:880px}
+.green{color:var(--mint)}.red{color:var(--bad)}.amber{color:#ffd687}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(234px,100%),1fr));gap:14px;margin:24px 0 0}
+.tile{border:1px solid #364760;border-radius:15px;background:var(--surface);min-width:0;overflow:hidden}
+.tile .top,.tile .bottom{padding:18px 20px}
+.top{border-bottom:1px solid var(--line)}
+.tile .bottom{background:#111e32;min-height:122px}
+.tile.lost{border-color:#b56963}.lost .bottom{background:#30212c}.lost .top{border-color:#68414a}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:6px;padding:4px 8px;letter-spacing:.7px;font-size:11px}
+.pill.green{background:#163c3b}.pill.red{background:#542e37}.pill.amber{background:#493c2c}
+.top p{margin-top:5px;font-size:14px}
+.score{font-size:44px;font-weight:660;line-height:1.12;letter-spacing:-1px}
+.small{font-size:14px;font-weight:500;letter-spacing:0}.bottom .flex{align-items:baseline;gap:8px}
+.track{height:5px;border-radius:6px;background:#314258;position:relative;margin:13px 0}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:currentColor}
+.tags{font:13px/1.5 Consolas,monospace;color:#b5c6d9;overflow-wrap:anywhere}
+.question,.verdict{margin-top:22px;display:grid;gap:16px}
+.verdict{border-color:#3c516b;background:linear-gradient(110deg,#1b2b42,#101d31);grid-template-columns:1fr 1fr;gap:25px}
+.verdict>div+div{border-left:1px solid #364962;padding-left:26px}
+.verdict p{margin:6px 0 0}.verdict .eyebrow{margin:0 0 6px}
+.choices{display:flex;gap:10px;flex-wrap:wrap}
+footer{padding:14px 0 28px;font-size:14px}
+.actions button{font-size:14px;padding:8px 13px;background:transparent;border-color:#35455c}
+.actions button:hover{background:#1b3047}
+button.link{color:var(--mint);background:none;border-color:transparent;padding:7px 4px}
+.inspector{display:grid;grid-template-columns:minmax(235px,32%) minmax(0,1fr);gap:20px}
+.caseList{max-height:308px;overflow-y:auto;padding:4px;scrollbar-width:thin}
+.caseList button{display:flex;width:100%;justify-content:space-between;text-align:left;background:none;border-color:transparent;padding:7px 10px;font-size:14px;gap:6px;align-items:center;overflow-wrap:anywhere}
+.caseList button[aria-pressed=true]{color:var(--mint);background:#173944;border:1px solid #367065}
+pre,code{font:14px/1.5 Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+pre{background:#0a1526;padding:12px 15px;border-radius:10px;margin:10px 0}
+strong{color:var(--ink)}.outputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:16px}
+.outputs>div{border-left:2px solid currentColor;padding-left:12px;min-width:0;overflow-wrap:anywhere}
+.outputs code{display:block;font-size:19px;max-height:130px;overflow:auto}
+details{margin-top:18px}summary{cursor:pointer;font-weight:600}details p{margin-top:8px}
+@media(max-width:850px){.wrap>.meta{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.verdict,.inspector{grid-template-columns:1fr}.verdict>div+div{padding:14px 0 0;border-left:none;border-top:1px solid var(--line)}.caseList{max-height:165px}}
+@media(max-width:540px){main{padding-top:24px}.panel{padding:16px}.grid{gap:8px}.tile .top,.tile .bottom{padding:12px}.tile .stat{gap:5px}.score{font-size:32px}h3{font-size:16px}.lead{font-size:16px}nav{width:100%}nav button{flex:1;padding:8px 4px}.tags{font-size:12px}.meta{font-size:10px}.pill{font-size:10px}.wrap{gap:10px}.bottom .flex{display:block}.small{display:block;font-size:12px}.actions{gap:6px}.actions button{font-size:12px}.row{gap:10px}}
+</style></head><body><div id="app"></div><noscript>Enable JavaScript to inspect the offline report.</noscript><script>(function labApp({protect:p,arena:a,publicDemo}) {
+  const root=document.getElementById('app');
+  const make=(tag,cls,...parts)=>{
+    const el=document.createElement(tag);
+    if(cls) el.className=cls;
+    el.append(...parts.filter(x=>x!==undefined));
+    return el;
+  };
+  const div=(cls,...parts)=>make('div',cls,...parts);
+  const txt=(s,cls)=>make('p',cls,s);
+  const title=s=>make('h2','',s);
+  const pill=(s,cls)=>make('span','pill '+cls,s);
+  function button(label,fn,cls='',pressed) {
+    const b=make('button',cls,label);
+    b.addEventListener('click',fn);
+    if(pressed!==undefined) b.setAttribute('aria-pressed',String(pressed));
+    return b;
+  }
+  const save=(name,data,mime)=>{
+    const url=URL.createObjectURL(new Blob([data],{type:mime}));
+    const link=make('a');link.href=url;link.download=name;link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+  };
+  let tab=p?'protect':'arena',answer=null,blind=true,onlyDiff=!!a?.disagreements.length;
+  let current=a?.smallestObserved || a?.cases[0].id;
+  const order=a?.candidates.slice()||[];
+  for(let i=order.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [order[i],order[j]]=[order[j],order[i]];
+  }
+  const label=(x,i)=>blind?'Fix '+String.fromCharCode(65+i):x.name;
+  const demoHtml=publicDemo?'<!doctype html>\n'+document.documentElement.outerHTML:null;
+  function protect() {
+    const lost=['combined-loss','protection-lost'].includes(p.verdict);
+    const reveal=!publicDemo || answer!==null;
+    const result=p.variants.at(-1);
+    const cards=div('grid');
+    for(const v of p.variants) {
+      const tone=v.fault==='caught'?'green':v.fault==='missed'?'red':'amber';
+      const n=v.caughtBy.length;
+      const ok=v.normal==='passed';
+      const top=div('top',div('stat',make('h3','',v.label),pill(ok?'✓ Passed':v.normal,ok?'green':'amber')),
+        txt(v.tests.length+' active test'+(v.tests.length===1?'':'s')+' · normal run'));
+      const bottom=div('bottom');
+      if(reveal) {
+        const track=div('track '+tone);
+        const bar=make('i','');bar.style.width=(100*n/Math.max(1,...p.variants.map(x=>x.tests.length)))+'%';track.append(bar);
+        bottom.append(div('flex '+tone,div('score',v.fault==='inconclusive'?'?':String(n)),make('span','small',
+          v.fault==='inconclusive'?'inconclusive':n===1?'test caught it':'tests caught it')),
+          track,div('tags',v.caughtBy.join(' · ') || (v.fault==='missed'?(publicDemo?'Overcharge missed':'Fault missed'):'No reliable observation')));
+      } else bottom.append(txt('Active tests','meta'),div('tags',v.tests.join(' · ') || 'None'));
+      cards.append(div('tile'+(reveal&&tone==='red'?' lost':''),top,bottom));
+    }
+    const headline=publicDemo?(reveal?'Four green checks. One missed bug.':'Would you merge both edits?'):'Which tests still catch the bug?';
+    const hero=div('',txt('Test protection   /   '+p.runs+' observations','eyebrow'),make('h1','',headline),
+      txt(p.requirement+' '+(publicDemo?'Replay the checkout with the discount removed.':p.fault),'lead'));
+    const decision=div('panel '+(reveal?'verdict':'question'));
+    if(reveal) {
+      const correct=answer===(result.fault==='caught');
+      const heading=publicDemo?(correct?'You spotted the regression':'The bug slipped through'):p.verdict.replaceAll('-',' ');
+      decision.append(div('',txt(heading,'eyebrow '+(lost?'red':'')),title(publicDemo?'The customer pays $36 instead of $33.':'What happened'),txt(p.detail)),
+        div('',txt('Next step','eyebrow'),title(publicDemo?'Keep one check for the final total.':'Review the evidence'),
+          txt(publicDemo?'Restore coupon-total or receipt-total, then rerun the combined change.':p.remedies.join(' ')||'Review the active tests below.')));
+    } else {
+      decision.append(title('Will the merged tests catch a $36 charge?'),div('choices',
+        button('Yes, they will',()=>{answer=true;render(true)}),
+        button('No, they will miss it',()=>{answer=false;render(true)},'primary')));
+    }
+    const more=make('details','',make('summary','','Inspect tests and revisions'));
+    for(const v of p.variants) more.append(txt(v.label+' · '+(v.commit?.slice(0,12)||'No commit')+' · '+v.runs+' runs'),
+      make('code','',v.tests.join(', ')||'No active tests'),txt(v.files.join(', ')));
+    root.append(hero,cards,decision,more);
+  }
+  function arena() {
+    const scores=div('grid');
+    const val=x=>JSON.stringify(x);
+    for(const [i,x] of order.entries()) {
+      const pending=x.requirements?.some(r=>r.status!=='passed'&&r.status!=='failed');
+      const tone=x.failed||x.outside?.length?'red':x.inconclusive||pending?'amber':'green';
+      scores.append(div('tile',div('top',div('stat',make('h3','',label(x,i)),pill(x.inconclusive?'Uncertain':x.outside?.length?'Scope':x.failed?x.failed+' failed':pending?'Unverified':'Passed',tone)),
+        div('flex',div('score '+tone,x.passed+' / '+a.cases.length),txt('cases passed','small')),
+        txt(blind?'Identity hidden':(publicDemo?'Sample implementation':x.commit.slice(0,12)),'tags'))));
+    }
+    const head=div('',txt((publicDemo?'Checkout v1':'Requirements')+'   /   '+a.cases.length+' cases   /   2 runs per fix','eyebrow'),
+      make('h1','',publicDemo?'Which fix handles every case?':'Compare fixes by behavior'),
+      div('row',txt(a.disagreements.length+' inputs produced different results.'+(a.smallestObserved?' Smallest observed failure · '+a.smallestObserved:''),'lead'),
+        button(blind?'Reveal names':'Hide names',()=>{blind=!blind;render(true)},'link')));
+    const choices=div('caseList');
+    const details=div('');
+    const filter=button('Differences only',()=>{onlyDiff=!onlyDiff;fill()},'',onlyDiff);
+    const fill=()=>{
+      const rows=a.cases.filter(c=>!onlyDiff||a.disagreements.includes(c.id));
+      if(!rows.some(x=>x.id===current)) current=rows[0]?.id;
+      filter.setAttribute('aria-pressed',String(onlyDiff));
+      choices.replaceChildren();
+      for(const c of rows) {
+        const b=button(c.id,()=>{
+          current=c.id;
+          for(const el of choices.children) el.setAttribute('aria-pressed',String(el===b));
+          inspect();
+        },'',current===c.id);
+        b.append(make('span','small '+(a.disagreements.includes(c.id)?'red':'hint'),a.disagreements.includes(c.id)?'Differs':'View'));
+        choices.append(b);
+      }
+      inspect();
+    };
+    function inspect() {
+      const c=a.cases.find(x=>x.id===current);
+      if(!c) return details.replaceChildren(txt('No observed differences. Clear the filter to inspect all cases.'));
+      const outputs=div('outputs',div('green',div('meta','Expected'),make('code','',val(c.expected))));
+      for(const [i,x] of order.entries()) {
+        const r=x.rows.find(row=>row.id===current);
+        const tone=r.status==='passed'?'green':r.status==='failed'?'red':'amber';
+        outputs.append(div(tone,div('meta',label(x,i)),make('code','',r.reason||val(r.actual)),make('span','small',r.status)));
+      }
+      details.replaceChildren(txt('Case   /   '+c.id,'eyebrow'),title(c.requirement),make('pre','',val(c.input)),outputs);
+    }
+    fill();
+    const aside=div('',div('row',make('h3','','Inputs'),filter),choices);
+    const summary=make('details','',make('summary','','Reviewer predictions ('+a.claims.length+') and context'));
+    for(const c of a.claims) {
+      const i=order.findIndex(x=>x.name===c.candidate);
+      summary.append(txt(c.reviewer+' · '+label(order[i],i)+' / '+c.case+' · predicted '+c.prediction+' · '+c.verdict));
+    }
+    if(a.shadow) summary.append(txt('Shadow Brain · '+a.shadow.task+' · '+a.shadow.status+' · historical context only'));
+    for(const [i,x] of order.entries()) {
+      if(x.outside?.length) summary.append(txt(label(x,i)+' · outside scope · '+x.outside.join(', '),'red'));
+      for(const req of x.requirements||[]) summary.append(txt(label(x,i)+' · '+req.text+' · '+req.status));
+    }
+    if(!publicDemo) summary.append(txt('Overall result · '+a.status+' · '+a.runId,'tags'));
+    if(!publicDemo) head.append(pill('Overall · '+a.status,a.status==='passed'?'green':a.status==='failed'?'red':'amber'));
+    root.append(head,scores,div('panel inspector',aside,details),summary);
+  }
+  function render(focus=false) {
+    const bar=make('nav','');
+    for(const [id,name,report] of [['protect','Merge challenge',p],['arena','Fix arena',a]])
+      if(report) bar.append(button(name,()=>{tab=id;render(true)},'',tab===id));
+    const header=make('header','',div('wrap',div('brand',div('logo','✓'),'AI Change Reviewer'),bar,div('meta',publicDemo?'● Offline demo':'● Private report')));
+    const main=make('main','');
+    root.replaceChildren();
+    if(tab==='protect') protect();else arena();
+    main.append(...root.childNodes);
+    const actions=div('actions');
+    if(publicDemo) {
+      if(answer!==null&&tab==='protect') actions.append(button('Try again',()=>{answer=null;render(true)}));
+      actions.append(button('Save challenge',()=>save('merge-challenge.html',demoHtml,'text/html')));
+      if(answer!==null||tab==='arena') actions.append(button('Save results',()=>{
+        const lines=['# AI Change Reviewer','Offline exercise with synthetic implementations','',p.requirement,p.detail,
+          ...p.variants.map(v=>'- '+v.label+' / '+v.normal+' / '+v.caughtBy.length+' tests caught the bug'),'',
+          ...a.candidates.map(x=>'- '+x.name+' / '+x.passed+' of '+a.cases.length+' cases passed'),'','https://github.com/theihtishaam/ai-change-reviewer'];
+        save('checkout-results.md',lines.join('\n'),'text/markdown');
+      }));
+    }
+    const foot=make('footer','wrap',txt(publicDemo?'Synthetic checkout · No model calls · Runs offline':'Private results · May contain sensitive input and output'),actions);
+    root.append(header,main,foot);
+    if(focus) {const h=root.querySelector('h1');h.tabIndex=-1;h.focus({preventScroll:true});}
+  }
+  render();
+})({"protect":{"format":"acr-protect/v1","demo":true,"requirement":"A $3 coupon reduces a $36 invoice to $33.","fault":"The customer is charged $36 despite the coupon.","verdict":"combined-loss","detail":"Each change alone detects the fault. The combined suite passes even with the wrong result.","remedies":["Keep A and restore the protection from receipt-total.","Keep B and restore the protection from coupon-total.","Or add an equivalent assertion to the merge. Verify the revised combination before shipping."],"variants":[{"id":"base","label":"Original","commit":"f18e39ad862015e99cc99bd0a31ebb58832ded42","files":[],"normal":"passed","fault":"caught","tests":["coupon-total","receipt-total","valid-amount"],"caughtBy":["coupon-total","receipt-total"],"runs":4},{"id":"a","label":"Change A","commit":"ef3f7a36435eb018c54c00ca51c26e1776832f36","files":["coupon.test.mjs"],"normal":"passed","fault":"caught","tests":["receipt-total","valid-amount"],"caughtBy":["receipt-total"],"runs":4},{"id":"b","label":"Change B","commit":"5441d4a90090e82e4b17d88ec5cf4b0e01747f34","files":["receipt.test.mjs"],"normal":"passed","fault":"caught","tests":["coupon-total","valid-amount"],"caughtBy":["coupon-total"],"runs":4},{"id":"combined","label":"A + B","commit":"0498ea35a555b888d614254b32c261c325d6f504","files":["coupon.test.mjs","receipt.test.mjs"],"normal":"passed","fault":"missed","tests":["valid-amount"],"caughtBy":[],"runs":4}],"runs":16},"arena":{"format":"acr-arena/v1","runId":"19700e7aa8a1ff43643254caf0fdd852369b84054d6924b6695bd8abc7243d21","cases":[{"id":"coupon","requirement":"Subtract one valid coupon, in cents, regardless of locale.","input":{"price":3600,"coupon":300,"eligible":true,"locale":"en-US"},"expected":3300},{"id":"coupon.1","requirement":"Subtract one valid coupon, in cents, regardless of locale.","input":{"price":3600,"coupon":300,"eligible":true,"locale":"ar-AE"},"expected":3300},{"id":"coupon.2","requirement":"Subtract one valid coupon, in cents, regardless of locale.","input":{"price":3600,"coupon":300,"eligible":true,"locale":"de-DE"},"expected":3300},{"id":"floor","requirement":"A coupon must never create a negative charge.","input":{"price":25,"coupon":300,"eligible":true},"expected":0},{"id":"floor.1","requirement":"A coupon must never create a negative charge.","input":{"price":0,"coupon":300,"eligible":true},"expected":0},{"id":"floor.2","requirement":"A coupon must never create a negative charge.","input":{"price":1,"coupon":300,"eligible":true},"expected":0},{"id":"floor.3","requirement":"A coupon must never create a negative charge.","input":{"price":299,"coupon":300,"eligible":true},"expected":0},{"id":"floor.4","requirement":"A coupon must never create a negative charge.","input":{"price":300,"coupon":300,"eligible":true},"expected":0},{"id":"ineligible","requirement":"Ignore a coupon on an ineligible order.","input":{"price":1200,"coupon":200,"eligible":false},"expected":1200},{"id":"ineligible.1","requirement":"Ignore a coupon on an ineligible order.","input":{"price":1200,"coupon":1,"eligible":false},"expected":1200},{"id":"ineligible.2","requirement":"Ignore a coupon on an ineligible order.","input":{"price":1200,"coupon":1200,"eligible":false},"expected":1200},{"id":"ineligible.3","requirement":"Ignore a coupon on an ineligible order.","input":{"price":1200,"coupon":9999,"eligible":false},"expected":1200},{"id":"zero","requirement":"A zero coupon leaves the price unchanged.","input":{"price":99,"coupon":0,"eligible":true},"expected":99}],"candidates":[{"name":"discount-only","commit":"8221f92379ed30bddfe169f7ac52cc4d9e8c63d88aad87eeb4ca858c42e1d946","rows":[{"id":"coupon","status":"passed","actual":3300},{"id":"coupon.1","status":"passed","actual":3300},{"id":"coupon.2","status":"passed","actual":3300},{"id":"floor","status":"passed","actual":0},{"id":"floor.1","status":"passed","actual":0},{"id":"floor.2","status":"passed","actual":0},{"id":"floor.3","status":"passed","actual":0},{"id":"floor.4","status":"passed","actual":0},{"id":"ineligible","status":"failed","actual":1000},{"id":"ineligible.1","status":"failed","actual":1199},{"id":"ineligible.2","status":"failed","actual":0},{"id":"ineligible.3","status":"failed","actual":0},{"id":"zero","status":"passed","actual":99}],"passed":9,"failed":4,"inconclusive":0},{"name":"eligibility-only","commit":"de10ee8227b7a6b2f110bcc744a4c58405b20bc84c30ff8bf160e44992ac960c","rows":[{"id":"coupon","status":"passed","actual":3300},{"id":"coupon.1","status":"passed","actual":3300},{"id":"coupon.2","status":"passed","actual":3300},{"id":"floor","status":"failed","actual":-275},{"id":"floor.1","status":"failed","actual":-300},{"id":"floor.2","status":"failed","actual":-299},{"id":"floor.3","status":"failed","actual":-1},{"id":"floor.4","status":"passed","actual":0},{"id":"ineligible","status":"passed","actual":1200},{"id":"ineligible.1","status":"passed","actual":1200},{"id":"ineligible.2","status":"passed","actual":1200},{"id":"ineligible.3","status":"passed","actual":1200},{"id":"zero","status":"passed","actual":99}],"passed":9,"failed":4,"inconclusive":0},{"name":"combined","commit":"59a67ad6c89b93fe9d2e91261f9301676a7b190c3c658654c61d46d7f87d8e96","rows":[{"id":"coupon","status":"passed","actual":3300},{"id":"coupon.1","status":"passed","actual":3300},{"id":"coupon.2","status":"passed","actual":3300},{"id":"floor","status":"passed","actual":0},{"id":"floor.1","status":"passed","actual":0},{"id":"floor.2","status":"passed","actual":0},{"id":"floor.3","status":"passed","actual":0},{"id":"floor.4","status":"passed","actual":0},{"id":"ineligible","status":"passed","actual":1200},{"id":"ineligible.1","status":"passed","actual":1200},{"id":"ineligible.2","status":"passed","actual":1200},{"id":"ineligible.3","status":"passed","actual":1200},{"id":"zero","status":"passed","actual":99}],"passed":13,"failed":0,"inconclusive":0}],"claims":[{"reviewer":"sample-review-1","candidate":"discount-only","case":"ineligible","prediction":"failed","verdict":"confirmed"},{"reviewer":"sample-review-2","candidate":"eligibility-only","case":"floor","prediction":"passed","verdict":"contradicted"}],"disagreements":["floor","floor.1","floor.2","floor.3","ineligible","ineligible.1","ineligible.2","ineligible.3"],"smallestObserved":"floor.1","regressionCases":[{"id":"floor.1","requirement":"A coupon must never create a negative charge.","input":{"price":0,"coupon":300,"eligible":true},"expected":0},{"id":"floor.2","requirement":"A coupon must never create a negative charge.","input":{"price":1,"coupon":300,"eligible":true},"expected":0},{"id":"floor","requirement":"A coupon must never create a negative charge.","input":{"price":25,"coupon":300,"eligible":true},"expected":0},{"id":"floor.3","requirement":"A coupon must never create a negative charge.","input":{"price":299,"coupon":300,"eligible":true},"expected":0},{"id":"ineligible.1","requirement":"Ignore a coupon on an ineligible order.","input":{"price":1200,"coupon":1,"eligible":false},"expected":1200},{"id":"ineligible","requirement":"Ignore a coupon on an ineligible order.","input":{"price":1200,"coupon":200,"eligible":false},"expected":1200},{"id":"ineligible.2","requirement":"Ignore a coupon on an ineligible order.","input":{"price":1200,"coupon":1200,"eligible":false},"expected":1200},{"id":"ineligible.3","requirement":"Ignore a coupon on an ineligible order.","input":{"price":1200,"coupon":9999,"eligible":false},"expected":1200}],"status":"failed","demo":true,"benchmark":"checkout-v1"},"publicDemo":true});</script></body></html>

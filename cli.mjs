@@ -26,6 +26,16 @@ const challenge = canChallenge ? await import('./lib/challenge.mjs') : null;
 
 const help = `AI Change Reviewer    •    local Git review, no account required
 
+  acr clients --help                    Check client setup and distinguish local checks from model runs
+  acr ask --help                        Validate suggestions from a trusted external adapter
+  acr lab --demo                        Try the offline merge challenge and see measured outcomes
+  acr protect --help                    Check whether two branches remove the last test for a bug
+  acr arena --help                      Compare candidate commits against the same requirements
+  acr benchmark --help                  Score real candidate branches on the public checkout cases
+  acr reduce --help                     Try removing accepted edits without losing a passing check
+  acr audit --help                      Verify tests, policy, staged content and signed evidence
+  acr live --help                       Watch a local checkout and refresh the review on demand
+  acr visual --help                     Compare two local application versions in a browser
   acr demo                              Inspect an illustrative report
   acr dashboard --demo                  Try an interactive offline review
   acr dashboard                         Review before and after, accept or reject edits
@@ -102,6 +112,19 @@ function terminal(report) {
 async function main([command = 'review', ...args]) {
   if (command === '--help' || command === '-h' || command === 'help') return console.log(help);
   if (command === '--version' || command === '-v') return console.log(JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version);
+  const extras = new Map([
+    ['clients', ['./lib/clients.mjs', 'runClients']], ['ask', ['./lib/clients.mjs', 'runAsk']],
+    ['protect', ['./lib/protect-cli.mjs', 'runProtect']], ['arena', ['./lib/arena-cli.mjs', 'runArena']],
+    ['benchmark', ['./lib/arena-cli.mjs', 'runBenchmark']], ['lab', ['./lib/lab.mjs', 'runLab']],
+    ['reduce', ['./lib/reduce.mjs', 'runReduce']], ['audit', ['./lib/audit-cli.mjs', 'runAudit']],
+    ['live', ['./lib/live-cli.mjs', 'runLive']], ['visual', ['./lib/visual-cli.mjs', 'runVisual']],
+  ]);
+  if (extras.has(command)) {
+    const [file, method] = extras.get(command);
+    const code = await (await import(file))[method](args);
+    if (Number.isInteger(code)) process.exitCode = code;
+    return;
+  }
   if (command === 'challenge') {
     if (!challenge) throw new Error('Challenge requires Node.js 22.13+ with node:sqlite enabled.');
     return challenge.runChallenge(args);
