@@ -1,6 +1,6 @@
 {
   "name": "@theihtisham/ai-change-reviewer",
-  "version": "1.5.0-rc.1",
+  "version": "1.6.0-rc.1",
   "description": "Review every Git edit, test just the changes you accept, restore saved versions and trace agent activity in one private dashboard.",
   "type": "module",
   "bin": {
@@ -46,7 +46,10 @@
     "docs/studio-activity.png",
     "docs/studio-history.png",
     "docs/activity.md",
-    "docs/studio-clients.md"
+    "docs/studio-clients.md",
+    "docs/carry.md",
+    "docs/isolate.md",
+    "docs/studio-isolate.png"
   ],
   "scripts": {
     "test": "node --test",
@@ -61,6 +64,7 @@
     "demo:lab": "node cli.mjs lab --demo",
     "demo:arena": "node cli.mjs arena --demo",
     "demo:audit": "node cli.mjs audit --demo",
+    "demo:isolate": "node cli.mjs isolate --demo",
     "demo:studio": "node cli.mjs studio --demo"
   },
   "engines": {

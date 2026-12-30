@@ -2,6 +2,11 @@
 
 **Goal.** When several assistants edit a project, a reviewer should be able to answer three questions in one place. What changed? What will pass if I keep only part of it? Can I undo a mistake?
 
+## Investigate a failure or resume review
+
+- **Tests → Find regression** retries your fixed test command with different file combinations. Inspect the trial history and preview a passing selection. [Test search and CLI](isolate.md)
+- **History → Continue review** carries matching decisions and notes from another saved snapshot on the same base. [What carries over](carry.md)
+
 ## First run
 
 ~~~sh

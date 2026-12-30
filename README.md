@@ -1,8 +1,8 @@
 # AI Change Reviewer
 
-**Which agent changed this file, and would the tests pass without those edits?**
+**An agent fixed checkout and broke receipts. Which edit can you leave out?**
 
-Review a Git checkout in one private dashboard. Inspect every listed file, keep individual edits, compare test results, recover earlier versions and export an activity report by date and agent.
+Review a Git checkout in one private dashboard. Find a passing combination of edits, carry decisions into the next revision and export an activity report by date and agent.
 
 [![Tests](https://github.com/theihtishaam/ai-change-reviewer/actions/workflows/test.yml/badge.svg)](https://github.com/theihtishaam/ai-change-reviewer/actions/workflows/test.yml) [![Node 22+](https://img.shields.io/badge/node-22%2B-155b48)](https://nodejs.org/) [![License MIT](https://img.shields.io/badge/license-MIT-185456)](LICENSE) ![Zero runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-185456)
 
@@ -12,7 +12,7 @@ Review a Git checkout in one private dashboard. Inspect every listed file, keep 
 
 ## Try the complete dashboard
 
-The GitHub source is **1.5.0-rc.1**. Use Node.js 22+ and Git 2.38+. No model, API key, Shadow Brain install or package install is needed for this demo.
+The GitHub source is **1.6.0-rc.1**. Use Node.js 22+ and Git 2.38+. No model, API key, Shadow Brain install or package install is needed for this demo.
 
 ~~~sh
 git clone https://github.com/theihtishaam/ai-change-reviewer.git
@@ -32,13 +32,31 @@ Now select **Example B** and **Test without these files**. The trial leaves out 
 
 [![The same test command on the base, complete checkout and accepted edits. Two of three tests pass on the first two versions, then three of three on the selection.](docs/studio-tests.png)](docs/workbench-tests.md)
 
+## Find a regression without discarding the good edits
+
+Choose **Tests → Find regression**. In the demo, the original checkout and the complete change both pass two tests out of three. The failing test changes. Reviewer tries leaving out one or two files at a time, repeats the passing selection and restores all edits to reproduce the failure.
+
+[![A ten-trial search isolates receipt.mjs. It keeps the coupon fix and a second edit from the same agent that changed receipts.](docs/studio-isolate.png)](docs/isolate.md)
+
+**The result keeps `checkout.mjs` and `notes.md`.** Leaving out `receipt.mjs` makes all three tests pass. Preview the decision changes and choose **Use selection** or cancel. The selection is undoable and leaves your working files alone.
+
+~~~sh
+node cli.mjs isolate --demo
+~~~
+
+[How the search works](docs/isolate.md) · [Test evidence and limits](docs/workbench-tests.md)
+
+## Continue after an agent edits again
+
+Open the latest checkout, then **History → Continue review** on an earlier saved review. Studio previews the decisions and notes it can safely reuse. It preserves your current choices and flags shifted or ambiguous edits for review. Run new tests for the new snapshot. [See the matching rules](docs/carry.md).
+
 ## Use it on your project
 
 To install the source build, run the following in your AI Change Reviewer clone. Then change to the Git root you want to review.
 
 ~~~sh
 npm pack --ignore-scripts
-npm install --global --ignore-scripts ./theihtisham-ai-change-reviewer-1.5.0-rc.1.tgz
+npm install --global --ignore-scripts ./theihtisham-ai-change-reviewer-1.6.0-rc.1.tgz
 acr --version
 ~~~
 

@@ -28,6 +28,7 @@ const help = `AI Change Reviewer    •    local Git review, no account required
 
   acr clients --help                    Check client setup and distinguish local checks from model runs
   acr ask --help                        Validate suggestions from a trusted external adapter
+  acr isolate --demo                    Find a passing selection by retesting file omissions
   acr studio [--base HEAD]             One private dashboard for review, tests, reports and history
   acr track --agent NAME -- COMMAND     Record net changes during a declared agent session
   acr activity --help                   Summarize Git and local changes by agent, date and path
@@ -120,6 +121,7 @@ async function main([command = 'review', ...args]) {
     args.splice(args.indexOf('--studio'),1);
   }
   const extras = new Map([
+    ['isolate', ['./lib/isolate-cli.mjs','runIsolate']],
     ['studio', ['./lib/studio.mjs','runStudio']],
     ['activity', ['./lib/activity.mjs','runActivity']],
     ['track', ['./lib/activity.mjs','runTrack']],

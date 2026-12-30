@@ -82,6 +82,8 @@ test('Studio protects private source and requires loopback host, same-origin JSO
     assert.ok(report.files[0].after.includes('module.exports = 9;'));
     const fingerprint = report.fingerprint;
     await post('/test', { mode: 'current', fingerprint }, 409);
+    await post('/isolate', { job:'a'.repeat(36), fingerprint }, 409);
+    await post('/carry', { id:meta.id, fingerprint }, 409);
     await post('/preview', { id: 'base', path: 'app.cjs', fingerprint }, 409);
   } finally { await client.close(); }
   await assert.rejects(startStudio({ ...options, argv: [process.execPath] }), /trust-edits/);
@@ -123,6 +125,13 @@ test('Studio saves a review across restarts, rejects conflicting tabs and keeps 
     assert.equal(newest.meta.labels[0].agent, 'Later session');
     assert.equal(newest.meta.files[0].ignored, false);
     assert.equal(newest.report.reviewJSON, undefined);
+    const preview = { id: meta.id, fingerprint: newest.report.fingerprint };
+    const carried = await client.post('/carry', preview);
+    assert.equal(carried.summary.files, 0);
+    assert.equal(carried.reset[0].path, 'app.cjs');
+    assert.equal((await client.post('/open')).report.reviewJSON, undefined);
+    await client.post('/carry', { ...preview, fingerprint }, 409);
+    await client.post('/carry', { ...preview, text }, 409);
     await client.post('/ignore', { ...request, ignored: false }, 409);
     await client.post('/label', { ...request, agent: 'Incorrect attribution' }, 409);
     const history = await client.post('/history');
@@ -151,6 +160,11 @@ test('Studio test results bind the fixed command, checkout and accepted decision
     const state = reviewState(report);
     state.decide(report.files[0].id, 'accepted');
     const request = { mode: 'compare', fingerprint: report.fingerprint, decisions: state.exportJSON() };
+    const job = 'b'.repeat(36);
+    const search = { job, fingerprint: report.fingerprint };
+    await post('/isolate', { ...search, argv: [process.execPath, '--version'] }, 409);
+    await post('/isolate', { ...search, maxRuns: 100 }, 409);
+    assert.deepEqual(await post('/stop', {job}), {running:false});
     await post('/test', { ...request, argv: [process.execPath, '--version'] }, 409);
     const result = await post('/test', request);
     assert.equal(result.commandDigest, meta.test.commandDigest);
@@ -187,4 +201,30 @@ test('Studio requires preview and explicit confirmation, supports undo and prese
     await post('/restore', confirmed, 409);
     assert.equal(git('diff', '--cached', '--name-only'), '');
   } finally { await client.close(); }
+});
+
+test('Studio cancels a scoped search between trials without recording a test pass', async t => {
+  const { options, git } = fixture(t);
+  const client = await connect({ ...options, trustEdits:true, argv:[process.execPath,'--test','--test-reporter=tap'] });
+  try {
+    const { post } = client;
+    const { report } = await post('/open');
+    const job='c'.repeat(36);
+    const result=post('/isolate',{job,fingerprint:report.fingerprint});
+    let progress;
+    for(let i=0;i<100;i++){
+      progress=await post('/progress',{job});
+      if(progress.running) break;
+      await new Promise(resolve=>setTimeout(resolve,50));
+    }
+    assert.equal(progress.running,true);
+    assert.deepEqual(await post('/stop',{job:'a'.repeat(36)}),{running:false});
+    assert.equal((await post('/stop',{job})).stopping,true);
+    assert.equal((await result).status,'cancelled');
+    const after=await post('/open');
+    assert.equal(after.meta.results.length,0);
+    assert.equal(after.report.reviewJSON,undefined);
+    assert.equal(after.report.fingerprint,report.fingerprint);
+    assert.equal(git('diff','--cached','--name-only'),'');
+  } finally {await client.close();}
 });
