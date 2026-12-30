@@ -1,14 +1,57 @@
 # AI Change Reviewer
 
-**Your agent said the tests passed. Then it edited one more file.**
+**An agent simplified a test. It still passes. Which bugs would it miss now?**
 
-AI Change Reviewer tells you which checks still apply to the working tree, which files changed outside the agreed scope, and where a test may have been weakened. It works on changes from people, Codex, Claude Code, Cursor, or any other editor.
+AI Change Reviewer checks local Git changes for outdated test results, edits outside the requested scope and signs of weaker tests. For SQLite saves, you can also run the old and proposed tests against the same three storage faults and see which mistakes now go unnoticed. No account, model or uploaded diff is needed.
 
 [![Tests](https://github.com/theihtishaam/ai-change-reviewer/actions/workflows/test.yml/badge.svg)](https://github.com/theihtishaam/ai-change-reviewer/actions/workflows/test.yml) [![Node 22+](https://img.shields.io/badge/node-22%2B-155b48)](https://nodejs.org/) [![License MIT](https://img.shields.io/badge/license-MIT-185456)](LICENSE) ![Zero runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-185456)
 
-## Try a report
+## Challenge a passing test
 
-With Node.js 22+ and Git, try the [tested release](https://github.com/theihtishaam/ai-change-reviewer/releases/tag/v1.0.0) directly from GitHub. There is no build step.
+In the [game checkpoint example](examples/progress/save.mjs), an edit removes one assertion. Both versions reopen the database and find the right player. Only the original checks the saved level.
+
+| SQLite trial | Original test | Edited test |
+| --- | --- | --- |
+| Normal save | Passes | Passes |
+| Progress disappears | Fails | Fails |
+| Progress moves to another player | Fails | Fails |
+| Correct player, wrong level | Fails | **Passes twice** |
+
+The reviewer returns exit code 1 and shows the missing check. See the [standalone comparison report](docs/save-challenge.html). To run the example yourself, use Node.js 22.13 or later with `node:sqlite` enabled from this 1.1.0 source checkout. No install is required.
+
+```sh
+node cli.mjs challenge --schema examples/progress/schema.sql --table progress --key player --field checkpoint --compare -- node examples/progress/save.mjs original --vs node examples/progress/save.mjs proposed
+```
+
+To start with a shorter example, use `node cli.mjs challenge --demo`. It compares a success response check with a fresh read of the saved data. It returns 0 only if it reproduces the expected contrast.
+
+### Use your own test
+
+Choose a trusted, isolated test that can open a file from the `ACR_DB` environment variable or another test database path such as `TEST_DB_PATH`. Supply a trusted SQL file that creates the empty table. The command should commit one insert with a nonempty text key and text value, then leave the file intact. Other columns are fine.
+
+```sh
+acr challenge --schema init.sql --table notes --key ref --field body -- node save-test.mjs
+acr challenge --schema init.sql --table notes --key ref --field body --db-env TEST_DB_PATH --format html --out save.html -- python save_test.py
+```
+
+The reviewer sets up a fresh temporary SQLite database for every trial and uses a trigger to record the original insert. After two healthy controls it runs the same command twice per fault. Each time, a separate read-only connection checks the actual rows against the original insert. The report includes a parameterized SQL check you can adapt when a fault goes unnoticed.
+
+| Exit | Meaning for real commands |
+| --- | --- |
+| 0 | Every verified fault produced a consistent nonzero exit. Inspect the failing assertions to confirm why. |
+| 1 | At least one fault was independently verified twice while the command returned success twice. |
+| 2 | Inconclusive or invalid. Check for a failed control, blocked mutation, missing insert, timeout or inconsistent outcomes. |
+
+With `--compare`, provide two explicit commands separated by `--vs`. The exit code evaluates the proposed test, with any uncertainty on either side taking precedence. Use equivalent inputs and isolate other dependencies. The reviewer does not check out old code. The comparison measures changes in command outcomes. It cannot identify which edit caused them.
+
+- Choose `--format text`, `json`, `markdown` or `html` before `--`. Add `--out FILE` to create a new report. JSON comparisons include `newlyMissed`, `newlyRejected` and `uncertain`. Reports omit row contents, command arguments and child output.
+- Use `--timeout MS` to change the 15-second limit per direct child process. Commands run under your account with your environment and working directory. They can affect other files or services. Confirm your test actually uses the temporary database path before running it. Never point a challenge at a production service.
+- This version targets one committed insert into an empty SQLite table. Updates, asynchronous writes after exit and tests that remove their own database are outside its scope. SQL identifiers must be simple names. The fixture rejects external-file SQL such as `ATTACH` and `VACUUM`. Only use trusted schema files.
+- The independent read compares the stored result to what reached SQLite. Check your original request separately. If the application sent SQLite the wrong level in the first place, these trials alone cannot reveal that mistake.
+
+## Try a Git review
+
+With Node.js 22+ and Git, try the [1.0.0 release](https://github.com/theihtishaam/ai-change-reviewer/releases/tag/v1.0.0) directly from GitHub. That release includes the Git review commands below. The save challenge requires 1.1.0.
 
 ```sh
 npm install --global https://github.com/theihtishaam/ai-change-reviewer/releases/download/v1.0.0/theihtisham-ai-change-reviewer-1.0.0.tgz

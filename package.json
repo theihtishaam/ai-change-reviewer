@@ -1,7 +1,7 @@
 {
   "name": "@theihtisham/ai-change-reviewer",
-  "version": "1.0.0",
-  "description": "Review AI coding changes locally, catch scope creep and weakened tests, and see whether checks still match your current files.",
+  "version": "1.1.0",
+  "description": "Review local Git changes, detect stale checks and challenge passing SQLite tests with dropped, misplaced and corrupted saves.",
   "type": "module",
   "bin": {
     "acr": "./cli.mjs",
@@ -10,12 +10,15 @@
   "files": [
     "cli.mjs",
     "lib/*.mjs",
+    "examples/progress",
+    "docs/save-challenge.html",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
     "test": "node --test",
     "demo": "node cli.mjs demo",
+    "demo:challenge": "node cli.mjs challenge --demo",
     "review": "node cli.mjs review",
     "prepublishOnly": "npm test"
   },
@@ -43,6 +46,8 @@
     "claude-code",
     "agent-verification",
     "testing",
+    "sqlite",
+    "fault-injection",
     "code-review",
     "developer-tools",
     "local-first",

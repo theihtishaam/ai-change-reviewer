@@ -6,12 +6,20 @@ import { runCheck } from './lib/evidence.mjs';
 import { demo, review } from './lib/decision.mjs';
 import { html, markdown } from './lib/report.mjs';
 
+// Keep SQLite out of ordinary review, including on earlier Node 22 releases.
+const wantsChallenge = process.argv[2] === 'challenge';
+const canChallenge = wantsChallenge && typeof process.getBuiltinModule === 'function' &&
+  Boolean(process.getBuiltinModule('node:sqlite'));
+const challenge = canChallenge ? await import('./lib/challenge.mjs') : null;
+
 const help = `AI Change Reviewer    •    local Git review, no account required
 
   acr demo                              Inspect an illustrative report
   acr review                            Compare your working tree with HEAD
   acr check unit -- node --test         Record a user-selected command's exit status
   acr review --require unit --strict    Check the current version before handoff
+  acr challenge --demo                  Test a save against three silent storage faults
+  acr challenge --help                  Challenge a trusted command on disposable SQLite
 
   --base REF       Compare against this local Git commit, branch or tag
   --allow PATH     Restrict intended edits to a file or directory (repeatable)
@@ -22,8 +30,9 @@ const help = `AI Change Reviewer    •    local Git review, no account required
                    a changed tree without any recorded checks
   --version        Print the installed version
 
-Run at the repository root. Review reads files locally. Only check runs a command.
-Use check only in projects you trust. Exit zero does not prove coverage.`;
+Run review and check at the repository root. Review reads files locally.
+Only check and challenge execute commands. Use trusted projects and tests only.
+Exit zero does not prove coverage.`;
 
 const printable = text => String(text).replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, '?');
 function terminal(report) {
@@ -48,7 +57,11 @@ function terminal(report) {
 async function main([command = 'review', ...args]) {
   if (command === '--help' || command === '-h' || command === 'help') return console.log(help);
   if (command === '--version' || command === '-v') return console.log(JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version);
-  if (!['review', 'demo', 'check'].includes(command)) throw new Error('Use acr review, acr demo or acr check. See acr --help.');
+  if (command === 'challenge') {
+    if (!challenge) throw new Error('Challenge requires Node.js 22.13+ with node:sqlite enabled.');
+    return challenge.runChallenge(args);
+  }
+  if (!['review', 'demo', 'check'].includes(command)) throw new Error('Use acr review, acr demo, acr check or acr challenge. See acr --help.');
   const run = command === 'check', delimiter = args.indexOf('--');
   if (run && delimiter < 0) throw new Error('Specify a check name and an explicit command after --.');
   const { values, positionals } = parseArgs({

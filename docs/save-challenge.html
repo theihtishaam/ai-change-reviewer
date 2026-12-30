@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Missed ┬╖ Save challenge ┬╖ AI Change Reviewer</title>
+<style>
+:root{color-scheme:light;--ink:#162f38;--muted:#51676e;--rule:#d9e1df;--sea:#086c61}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f4f6f4;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{max-width:990px;padding:0 28px 24px;margin:auto}
+header,.brand,.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+header{padding:22px 0}.brand{color:var(--ink);font-size:1.08rem;font-weight:700;letter-spacing:-.025em}
+svg{width:33px;height:33px}header,footer{font-size:.86rem;color:var(--muted);font-weight:500}
+section{margin-bottom:16px;border-radius:15px;background:white;border:1px solid var(--rule);overflow:hidden}
+.hero,.notes,.next{padding:21px 24px}.hero{border-top:4px solid var(--sea);box-shadow:0 4px 16px #182d3310}
+.hero.regression{border-color:var(--rule);border-top-color:#bc4631}.miss{background:#fff6f1}.miss th{color:#9a2b1b}
+h1,h2,p,ul,pre{margin:0}h1,h2{line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(1.8rem,3.8vw,2.45rem);letter-spacing:-.04em;margin:10px 0}
+h2{font-size:1.12rem;letter-spacing:-.025em}.row{padding:15px 24px}p,ul{color:var(--muted);margin-top:8px}
+.hero ul{padding-left:18px;margin:14px 0;color:var(--ink);font-weight:600}.hero li:last-child{font-weight:400}
+.tag{display:inline-flex;align-items:center;gap:7px;font-size:.77rem;font-weight:650;border-radius:6px;padding:4px 9px}
+.tag:before{content:"";background:currentColor;width:7px;height:7px;border-radius:50%}
+.danger{background:#fbe8e5;color:#ae3731}.warn{background:#fff0d5;color:#935400}
+.good{background:#dff3e8;color:#167458}.neutral{background:#e8eef1;color:#425a61}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:.91rem;table-layout:fixed}
+th,td{padding:9px 12px;border-top:1px solid var(--rule)}th{font-weight:620}td span[aria-hidden]{display:none}
+thead th{color:var(--muted);font-size:.8rem;background:#f7f9f8}
+th:first-child{width:24%;padding-left:24px}th:last-child,td:last-child{width:155px;text-align:right;padding-right:24px}
+table+ul{padding:14px 24px 14px 40px;margin:0;border-top:1px solid var(--rule);font-size:.9rem}
+.next{background:#103e40;border-color:#103e40;color:white}.next h2{color:#b6f1dc}
+.next p,.next ul{color:inherit}.next ul{padding-left:18px;margin-bottom:16px}li+li{margin-top:6px}
+pre{white-space:pre-wrap;background:#092f31;color:#d8fff1;border-radius:8px;padding:16px;margin-top:16px}
+code{font:.84rem/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace}
+@media(max-width:640px){
+ main{padding:0 12px 20px}body{font-size:14px}header{padding:15px 0}
+ .hero,.row,.notes,.next{padding:15px}section{margin-bottom:12px}
+ table,tbody{display:block}thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ tbody tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:12px 15px;align-items:center;border-top:1px solid var(--rule)}
+ tbody th:first-child,td:last-child{grid-column:span 2;width:auto;padding:0}td:last-child{grid-area:1 / 3 / 2 / 5}
+ th,td{padding:0;border:0}td span[aria-hidden]{display:block;color:var(--muted);font-size:.76rem}
+ pre{padding:10px}code{font-size:.77rem}
+}
+@media print{body{background:white}main{padding:0}section,tr{break-inside:avoid}.next,pre,.next h2{background:white;color:var(--ink)}}
+</style></head><body><main>
+<header><div class="brand">
+<svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#0b6158"/>
+<path d="M9 10v6a6 6 0 0 0 6 6h3m-9-6a6 6 0 0 0 6-6V8" stroke="#b5f1df" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<path d="m15 21 5 5 9-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+AI Change Reviewer</div><span>Save challenge</span></header>
+<section class="hero regression"><span class="tag danger">Missed</span><h1>The edited test accepted the wrong saved value</h1>
+<ul><li>Both tests passed on normal saves. With this fault, the original failed twice and the edited test passed twice.</li><li>The comparison shows changes in exit status. It cannot identify the cause of a failure.</li></ul>
+<p>Read each pair as trial 1, then trial 2. Compare the exit codes with the number of rows, matching keys and exact keyΓÇôvalue matches.</p></section>
+<section><div class="row"><h2 id="test-0"><bdi>Original test</bdi></h2><span class="tag neutral">Rejected</span></div>
+<table aria-labelledby="test-0"><thead><tr><th scope="col">Scenario</th><th scope="col">Exit</th><th scope="col">Rows</th><th scope="col">Key</th><th scope="col">Exact</th><th scope="col">Result</th></tr></thead>
+<tbody><tr><th scope="row">Normal save</th><td><span aria-hidden="true">Exit</span>0, 0</td><td><span aria-hidden="true">Rows</span>1, 1</td><td><span aria-hidden="true">Key</span>1, 1</td><td><span aria-hidden="true">Exact</span>1, 1</td><td><span class="tag good">Passed</span></td></tr><tr><th scope="row">Dropped write</th><td><span aria-hidden="true">Exit</span>1, 1</td><td><span aria-hidden="true">Rows</span>0, 0</td><td><span aria-hidden="true">Key</span>0, 0</td><td><span aria-hidden="true">Exact</span>0, 0</td><td><span class="tag neutral">Rejected</span></td></tr><tr><th scope="row">Wrong key</th><td><span aria-hidden="true">Exit</span>1, 1</td><td><span aria-hidden="true">Rows</span>1, 1</td><td><span aria-hidden="true">Key</span>0, 0</td><td><span aria-hidden="true">Exact</span>0, 0</td><td><span class="tag neutral">Rejected</span></td></tr><tr><th scope="row">Wrong value</th><td><span aria-hidden="true">Exit</span>1, 1</td><td><span aria-hidden="true">Rows</span>1, 1</td><td><span aria-hidden="true">Key</span>1, 1</td><td><span aria-hidden="true">Exact</span>0, 0</td><td><span class="tag neutral">Rejected</span></td></tr></tbody></table>
+</section>
+<section><div class="row"><h2 id="test-1"><bdi>Proposed test</bdi></h2><span class="tag danger">Missed</span></div>
+<table aria-labelledby="test-1"><thead><tr><th scope="col">Scenario</th><th scope="col">Exit</th><th scope="col">Rows</th><th scope="col">Key</th><th scope="col">Exact</th><th scope="col">Result</th></tr></thead>
+<tbody><tr><th scope="row">Normal save</th><td><span aria-hidden="true">Exit</span>0, 0</td><td><span aria-hidden="true">Rows</span>1, 1</td><td><span aria-hidden="true">Key</span>1, 1</td><td><span aria-hidden="true">Exact</span>1, 1</td><td><span class="tag good">Passed</span></td></tr><tr><th scope="row">Dropped write</th><td><span aria-hidden="true">Exit</span>1, 1</td><td><span aria-hidden="true">Rows</span>0, 0</td><td><span aria-hidden="true">Key</span>0, 0</td><td><span aria-hidden="true">Exact</span>0, 0</td><td><span class="tag neutral">Rejected</span></td></tr><tr><th scope="row">Wrong key</th><td><span aria-hidden="true">Exit</span>1, 1</td><td><span aria-hidden="true">Rows</span>1, 1</td><td><span aria-hidden="true">Key</span>0, 0</td><td><span aria-hidden="true">Exact</span>0, 0</td><td><span class="tag neutral">Rejected</span></td></tr><tr class="miss"><th scope="row">Wrong value</th><td><span aria-hidden="true">Exit</span>0, 0</td><td><span aria-hidden="true">Rows</span>1, 1</td><td><span aria-hidden="true">Key</span>1, 1</td><td><span aria-hidden="true">Exact</span>0, 0</td><td><span class="tag danger">Missed</span></td></tr></tbody></table>
+</section>
+<section class="notes"><h2>Reading the results</h2><p>Missed means the command exited 0 twice and an independent read verified the fault both times.</p><p>Rejected means the command failed in both trials. Inspect the failure to confirm its cause.</p></section>
+<section class="next"><h2>What to check after saving</h2>
+<ul><li>Wrong value ΓÇö Check the stored value for that key against the original input.</li></ul><p>Open a fresh connection to the disposable database after the save. Bind :expected_key and :expected_value as text from the original request. Assert that all three counts equal 1.</p>
+<pre><code>SELECT COUNT(*) AS total_rows,
+       COUNT(*) FILTER (WHERE &quot;player&quot; COLLATE BINARY = :expected_key) AS key_matches,
+       COUNT(*) FILTER (WHERE &quot;player&quot; COLLATE BINARY = :expected_key
+                         AND &quot;checkpoint&quot; COLLATE BINARY = :expected_value) AS exact_matches
+FROM &quot;progress&quot;;</code></pre></section>
+<footer>These results describe test behavior under simulated faults. They do not establish a production defect.</footer>
+</main></body></html>
