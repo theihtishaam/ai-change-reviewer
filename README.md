@@ -12,7 +12,14 @@ An agent changes a payment retry limit and adds a debug log in the same file. Ke
 
 ## Quick start with 1.3.0-rc.2
 
-Use Node.js 22 or newer and Git. Try the current GitHub checkout without installing dependencies.
+Use Node.js 22 or newer and Git. Install the [verified GitHub prerelease](https://github.com/theihtishaam/ai-change-reviewer/releases/tag/v1.3.0-rc.2) directly, or [download the offline demo](https://github.com/theihtishaam/ai-change-reviewer/releases/download/v1.3.0-rc.2/agent-review.html). [All four CI jobs passed](https://github.com/theihtishaam/ai-change-reviewer/actions/runs/52660374043) on Windows and Ubuntu with Node.js 22 and 24.
+
+```sh
+npm install --global https://github.com/theihtishaam/ai-change-reviewer/releases/download/v1.3.0-rc.2/theihtisham-ai-change-reviewer-1.3.0-rc.2.tgz
+acr dashboard --demo
+```
+
+To try the current GitHub checkout without installing dependencies, run these commands.
 
 ```sh
 git clone https://github.com/theihtishaam/ai-change-reviewer.git
