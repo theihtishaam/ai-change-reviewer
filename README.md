@@ -1,10 +1,72 @@
 # AI Change Reviewer
 
-**Every AI says it works. AI Change Reviewer puts it to the test.**
+**Which agent changed this file, and would the tests pass without those edits?**
 
-Two branches pass CI. Each removes a different test for the same discount. Merge both and a customer can pay **$36 instead of $33** without a single test failing.
+Review a Git checkout in one private dashboard. Inspect every listed file, keep individual edits, compare test results, recover earlier versions and export an activity report by date and agent.
 
 [![Tests](https://github.com/theihtishaam/ai-change-reviewer/actions/workflows/test.yml/badge.svg)](https://github.com/theihtishaam/ai-change-reviewer/actions/workflows/test.yml) [![Node 22+](https://img.shields.io/badge/node-22%2B-155b48)](https://nodejs.org/) [![License MIT](https://img.shields.io/badge/license-MIT-185456)](LICENSE) ![Zero runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-185456)
+
+[**Open the Studio guide**](docs/studio.md) · [Agent activity reports](docs/activity.md) · [Recovery](docs/timeline.md) · [VS Code and MCP](docs/studio-clients.md) · [Offline challenge](#the-merge-challenge)
+
+[![Studio shows a split diff of a coupon calculation with separate accept, reject, ignore and revert actions. The navigation includes tests, history and activity.](docs/studio-review.png)](docs/studio.md)
+
+## Try the complete dashboard
+
+The GitHub source is **1.5.0-rc.1**. Use Node.js 22+ and Git 2.38+. No model, API key, Shadow Brain install or package install is needed for this demo.
+
+~~~sh
+git clone https://github.com/theihtishaam/ai-change-reviewer.git
+cd ai-change-reviewer
+node cli.mjs studio --demo
+~~~
+
+Open the private URL printed in the terminal. The demonstration creates a temporary checkout with three tests and edits from two **synthetic** agents. Choose **Accept file** on `checkout.mjs`, open **Tests** and select **Compare three versions**.
+
+| Version | Result | What happened |
+| --- | --- | --- |
+| Original commit | 2 of 3 passed | The store gives an ineligible customer a discount. |
+| All edits | 2 of 3 passed | Eligibility is fixed, but a receipt displays cents as dollars. |
+| Accepted fix | 3 of 3 passed | The eligibility fix works with the original receipt. |
+
+Now select **Example B** and **Test without these files**. The trial leaves out both file versions labelled Example B. Compare the failing test names. Your review choices, working files and index stay intact. A label can include concurrent edits, so inspect the files before attributing a defect.
+
+[![The same test command on the base, complete checkout and accepted edits. Two of three tests pass on the first two versions, then three of three on the selection.](docs/studio-tests.png)](docs/workbench-tests.md)
+
+## Use it on your project
+
+To install the source build, run the following in your AI Change Reviewer clone. Then change to the Git root you want to review.
+
+~~~sh
+npm pack --ignore-scripts
+npm install --global --ignore-scripts ./theihtisham-ai-change-reviewer-1.5.0-rc.1.tgz
+acr --version
+~~~
+
+Run `acr studio` for local review and history. You can also use `acr dashboard --studio`. To enable file recovery and run a specific test suite in a **trusted** project, use this example for Node’s built-in test runner.
+
+~~~sh
+acr studio --enable-restore --trust-edits -- node --test --test-reporter=tap
+~~~
+
+- **Review** shows before and after, the resulting file, recommendations, notes and patch export. Ignoring a file version removes it from **Needs review**. It stays in **All files**. A new edit brings it back.
+- **Tests** runs the terminal’s fixed command on fresh copies. A changed checkout or decision invalidates the corresponding evidence. [How results are counted](docs/workbench-tests.md)
+- **History** lets you reopen earlier reviews, preview an eligible file, confirm its path and undo the restoration. [Recovery rules and storage limits](docs/timeline.md)
+- **Activity** filters by inclusive UTC dates, agent, path and source. Export JSON, CSV or Markdown. [Tracking and attribution](docs/activity.md)
+
+[![A date-filtered activity report groups observed file changes by declared agent. Git authors and unknown editors are separate.](docs/studio-activity.png)](docs/activity.md)
+
+~~~sh
+acr studio --agent "VS Code Copilot"
+acr activity --from 2026-12-01 --to 2026-12-30 --format csv --out ../changes.csv
+~~~
+
+Stop Studio with Ctrl+C before running another command in the same terminal. Session labels cover newly observed changes. Git history uses explicit `AI-Agent:` trailers and lists Git authors separately. Unattributed changes remain unknown. Review [the evidence limits](docs/activity.md) before interpreting counts.
+
+**Private by default.** Studio saves eligible source snapshots and review metadata locally. Use the printed link only on your machine. Optional tests execute trusted code with your account permissions. To avoid persistent Studio history, use `acr dashboard` for a standalone HTML snapshot. Real dashboards can contain source. Keep them private.
+
+## The merge challenge
+
+Two branches pass CI. Each removes a different test for the same discount. Merge both and a customer can pay **$36 instead of $33** without a single test failing.
 
 **[Download the offline challenge](https://github.com/theihtishaam/ai-change-reviewer/raw/refs/heads/main/docs/merge-lab.html)** · [Compare two fixes](#compare-fixes-without-seeing-the-names) · [Review your own code](#review-your-own-code) · [Inspect the visual demo](https://github.com/theihtishaam/ai-change-reviewer/raw/refs/heads/main/docs/visual.html)
 
@@ -12,19 +74,9 @@ Save the HTML and open it in a browser. Predict the outcome, reveal the tests th
 
 [![All four normal runs passed. Two tests caught the bug originally, one caught it on each branch and none caught it after the merge.](docs/merge-lab.png)](docs/merge-lab.html)
 
-## Run the current GitHub build
+Run `acr lab --demo` to reproduce the exercise from temporary revisions. [Earlier GitHub releases](https://github.com/theihtishaam/ai-change-reviewer/releases) and [npm versions](https://www.npmjs.com/package/@theihtisham/ai-change-reviewer?activeTab=versions) may differ from the source.
 
-The source version is **1.4.0-rc.1**. Use Node.js 22 or newer and Git 2.38 or newer for the merge exercise. The example creates temporary Git revisions and runs the healthy and faulty versions twice each. It takes a few seconds.
-
-~~~sh
-git clone https://github.com/theihtishaam/ai-change-reviewer.git
-cd ai-change-reviewer
-node cli.mjs lab --demo
-~~~
-
-Open the printed file URL. To make the `acr` command available elsewhere, run `npm pack --ignore-scripts` here, then `npm install --global --ignore-scripts ./theihtisham-ai-change-reviewer-1.4.0-rc.1.tgz`. Or replace `acr` with `node /absolute/path/to/ai-change-reviewer/cli.mjs` throughout this guide. Check `acr --version` before using the new commands. [Earlier GitHub releases](https://github.com/theihtishaam/ai-change-reviewer/releases) and [npm versions](https://www.npmjs.com/package/@theihtisham/ai-change-reviewer?activeTab=versions) may differ from the source.
-
-## What changed
+## More review tools
 
 | Question | Start here | What you can inspect |
 | --- | --- | --- |
@@ -64,7 +116,7 @@ Opening the saved example needs only a browser. Capturing your own local apps re
 
 ## Review your own code
 
-Run these from the root of a Git checkout. Use `dashboard` for one offline snapshot or `live` to keep watching while you work.
+For lighter review modes, run these from the root of a Git checkout. Use `dashboard` for one offline snapshot or `live` for a session-only watcher. Both work independently of Studio.
 
 ~~~sh
 acr dashboard --base HEAD

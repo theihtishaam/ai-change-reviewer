@@ -1,7 +1,7 @@
 {
   "name": "@theihtisham/ai-change-reviewer",
-  "version": "1.4.0-rc.1",
-  "description": "Review coding agent edits offline. Replay a bug across branches, compare fixes against requirements and verify what actually ships.",
+  "version": "1.5.0-rc.1",
+  "description": "Review every Git edit, test just the changes you accept, restore saved versions and trace agent activity in one private dashboard.",
   "type": "module",
   "bin": {
     "acr": "./cli.mjs",
@@ -37,7 +37,16 @@
     "docs/merge-lab.png",
     "docs/arena.png",
     "docs/visual-comparison.png",
-    "docs/visual.html"
+    "docs/visual.html",
+    "docs/studio.md",
+    "docs/timeline.md",
+    "docs/workbench-tests.md",
+    "docs/studio-review.png",
+    "docs/studio-tests.png",
+    "docs/studio-activity.png",
+    "docs/studio-history.png",
+    "docs/activity.md",
+    "docs/studio-clients.md"
   ],
   "scripts": {
     "test": "node --test",
@@ -51,7 +60,8 @@
     "prepublishOnly": "npm test",
     "demo:lab": "node cli.mjs lab --demo",
     "demo:arena": "node cli.mjs arena --demo",
-    "demo:audit": "node cli.mjs audit --demo"
+    "demo:audit": "node cli.mjs audit --demo",
+    "demo:studio": "node cli.mjs studio --demo"
   },
   "engines": {
     "node": ">=22"

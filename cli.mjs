@@ -28,6 +28,9 @@ const help = `AI Change Reviewer    •    local Git review, no account required
 
   acr clients --help                    Check client setup and distinguish local checks from model runs
   acr ask --help                        Validate suggestions from a trusted external adapter
+  acr studio [--base HEAD]             One private dashboard for review, tests, reports and history
+  acr track --agent NAME -- COMMAND     Record net changes during a declared agent session
+  acr activity --help                   Summarize Git and local changes by agent, date and path
   acr lab --demo                        Try the offline merge challenge and see measured outcomes
   acr protect --help                    Check whether two branches remove the last test for a bug
   acr arena --help                      Compare candidate commits against the same requirements
@@ -112,7 +115,14 @@ function terminal(report) {
 async function main([command = 'review', ...args]) {
   if (command === '--help' || command === '-h' || command === 'help') return console.log(help);
   if (command === '--version' || command === '-v') return console.log(JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version);
+  if (command==='dashboard' && args.includes('--studio') && (args.indexOf('--')<0 || args.indexOf('--studio')<args.indexOf('--'))) {
+    command='studio';
+    args.splice(args.indexOf('--studio'),1);
+  }
   const extras = new Map([
+    ['studio', ['./lib/studio.mjs','runStudio']],
+    ['activity', ['./lib/activity.mjs','runActivity']],
+    ['track', ['./lib/activity.mjs','runTrack']],
     ['clients', ['./lib/clients.mjs', 'runClients']], ['ask', ['./lib/clients.mjs', 'runAsk']],
     ['protect', ['./lib/protect-cli.mjs', 'runProtect']], ['arena', ['./lib/arena-cli.mjs', 'runArena']],
     ['benchmark', ['./lib/arena-cli.mjs', 'runBenchmark']], ['lab', ['./lib/lab.mjs', 'runLab']],
