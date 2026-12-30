@@ -8,10 +8,12 @@ Review files side by side, accept part of a change, and test that exact selectio
 
 ## Review a change in your browser
 
-Use Node.js 22+ and Git. From a source checkout, replace `acr` with `node cli.mjs`.
+**[Download the interactive demo](https://github.com/theihtishaam/ai-change-reviewer/releases/download/v1.2.0/review-dashboard.html)** and open it in your browser. The demo uses fictional files and works without installation. [See the release](https://github.com/theihtishaam/ai-change-reviewer/releases/tag/v1.2.0) · [View the test run](https://github.com/theihtishaam/ai-change-reviewer/actions/runs/52652597439)
+
+For your own project, use Node.js 22+ and Git. Install the tested 1.2.0 archive directly from GitHub, or run `node cli.mjs` in place of `acr` from a source checkout.
 
 ```sh
-npm install --global @theihtisham/ai-change-reviewer
+npm install --global https://github.com/theihtishaam/ai-change-reviewer/releases/download/v1.2.0/theihtisham-ai-change-reviewer-1.2.0.tgz
 acr dashboard --demo
 ```
 
