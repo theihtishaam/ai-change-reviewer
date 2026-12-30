@@ -11,7 +11,8 @@ test('Studio in Chrome keeps decisions, compares agent edits and undoes one file
   const fixture=studioExample();
   t.after(()=>fixture.cleanup());
   const server=await startStudio(fixture.options);
-  const browser=await chromium.launch({channel:'chrome',args:['--disable-crash-reporter','--disable-crashpad-for-testing']})
+  const browser=await chromium.launch(process.env.ACR_BUNDLED_CHROMIUM==='1'?{}:
+    {channel:'chrome',args:['--disable-crash-reporter','--disable-crashpad-for-testing']})
     .catch(async error=>{await server.close();throw error;});
   try {
     const p=await browser.newPage({viewport:{width:1340,height:860}});

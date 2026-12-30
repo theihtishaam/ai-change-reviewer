@@ -37,5 +37,9 @@ jobs:
           node-version: 24
       - name: Install a separate browser driver for disposable test projects
         run: npm install --prefix "$RUNNER_TEMP/acr-browser" --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.66.1
-      - name: Check Studio, live review and visual reports in Chrome
+      - name: Install the matching headless Chromium build
+        run: node "$RUNNER_TEMP/acr-browser/node_modules/playwright-core/cli.js" install chromium --only-shell
+      - name: Check Studio, live review and visual reports in Chromium
+        env:
+          ACR_BUNDLED_CHROMIUM: "1"
         run: ACR_BROWSER_TESTS="$RUNNER_TEMP/acr-browser/node_modules/playwright-core" node --test --test-concurrency=1 test/studio-browser.test.mjs test/live.test.mjs test/visual.test.mjs

@@ -101,7 +101,8 @@ test('live retains the active dashboard while a newer revision is available', {
 }, async t => {
   const { url, file } = await fixture(t);
   const { chromium } = createRequire(import.meta.url)(process.env.ACR_BROWSER_TESTS);
-  const browser = await chromium.launch({ channel: 'chrome', args: ['--disable-crash-reporter', '--disable-crashpad-for-testing'] });
+  const browser = await chromium.launch(process.env.ACR_BUNDLED_CHROMIUM==='1'?{}:
+    {channel:'chrome',args:['--disable-crash-reporter','--disable-crashpad-for-testing']});
   try {
     const page = await browser.newPage();
     page.setDefaultTimeout(10000);

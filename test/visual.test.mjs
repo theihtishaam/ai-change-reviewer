@@ -60,7 +60,8 @@ test('visual exercises the coupon and compares responsive screenshots in Chromiu
   skip: !process.env.ACR_BROWSER_TESTS,
 }, async () => {
   const { chromium } = createRequire(import.meta.url)(process.env.ACR_BROWSER_TESTS);
-  const browser = await chromium.launch({ channel: 'chrome', args: ['--disable-crash-reporter', '--disable-crashpad-for-testing'] });
+  const browser = await chromium.launch(process.env.ACR_BUNDLED_CHROMIUM==='1'?{}:
+    {channel:'chrome',args:['--disable-crash-reporter','--disable-crashpad-for-testing']});
   try {
     const result = await compareViews(browser, { demo: true, sizes: viewports(['390x844']),
       steps: visualSteps([{ click: '#apply' }, { expect: '#total', text: '$33.00' }]) });
@@ -104,7 +105,8 @@ test('local captures block off-origin reads, redirects and POST even when trigge
     res.end(source + '<img src="/redirect"><img src="' + other + '/"><script>fetch("/write",{method:"POST"}).catch(()=>{})</script>');
   });
   const { chromium } = createRequire(import.meta.url)(process.env.ACR_BROWSER_TESTS);
-  const browser = await chromium.launch({ channel: 'chrome', args: ['--disable-crash-reporter', '--disable-crashpad-for-testing'] });
+  const browser = await chromium.launch(process.env.ACR_BUNDLED_CHROMIUM==='1'?{}:
+    {channel:'chrome',args:['--disable-crash-reporter','--disable-crashpad-for-testing']});
   try {
     const options = { sizes: viewports(['390x844']), ready: 'button',
       steps: visualSteps([{ fill: 'input', value: 'SAVE3' }, { click: 'button' }, { expect: 'output', text: 'saved' }]) };
