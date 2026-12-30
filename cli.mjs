@@ -15,6 +15,8 @@ const { dashboardHtml } = process.argv[2] === 'dashboard' ? await import('./lib/
 const { dashboardDemo } = process.argv[2] === 'dashboard' && process.argv.includes('--demo')
   ? await import('./lib/dashboard-demo.mjs') : {};
 const verification = process.argv[2] === 'verify' ? await import('./lib/verify-cli.mjs') : null;
+const replay = process.argv[2] === 'replay' ? await import('./lib/replay-cli.mjs') : null;
+const agents = ['mcp', 'handoff', 'config', 'doctor'].includes(process.argv[2]) ? await import('./lib/agent-cli.mjs') : null;
 
 // Keep SQLite out of ordinary review, including on earlier Node 22 releases.
 const wantsChallenge = process.argv[2] === 'challenge';
@@ -27,7 +29,13 @@ const help = `AI Change Reviewer    •    local Git review, no account required
   acr demo                              Inspect an illustrative report
   acr dashboard --demo                  Try an interactive offline review
   acr dashboard                         Review before and after, accept or reject edits
+  acr config --client generic           Print project-specific MCP setup without changing settings
+  acr doctor --client codex             Test the generated launchers on a disposable Git project
+  acr mcp --stdio --root PATH           Offer a project-bound review to an MCP client
+  acr handoff --help                    Exchange review files with any assistant
   acr verify --help                     Test accepted changes in a temporary folder
+  acr replay --demo invoice             Replay an observed error against two passing edits
+  acr replay --help                     Compare an omitted fix and an edited test
   acr review                            Compare your working tree with HEAD
   acr check unit -- node --test         Record a user-selected command's exit status
   acr review --require unit --strict    Check the current version before handoff
@@ -45,7 +53,7 @@ const help = `AI Change Reviewer    •    local Git review, no account required
 
 Run dashboard, review and check at the repository root. Keep dashboards private
 because they contain source code. See acr dashboard --help for details.
-Only check, verify and challenge execute commands. Use trusted projects and tests only.
+Use trusted projects and checks. Only pass a trusted installed CLI to doctor --shadow.
 Exit zero does not prove coverage.`;
 
 const dashboardHelp = `AI Change Reviewer  /  offline dashboard
@@ -99,7 +107,9 @@ async function main([command = 'review', ...args]) {
     return challenge.runChallenge(args);
   }
   if (command === 'verify') return verification.runVerify(args);
-  if (!['review', 'demo', 'check', 'dashboard'].includes(command)) throw new Error('Use acr review, acr dashboard, acr verify, acr demo, acr check or acr challenge. See acr --help.');
+  if (command === 'replay') return replay.runReplay(args);
+  if (agents) return agents.runAgent(command, args);
+  if (!['review', 'demo', 'check', 'dashboard'].includes(command)) throw new Error('Unknown command. See acr --help.');
   const run = command === 'check', dashboard = command === 'dashboard', delimiter = args.indexOf('--');
   if (run && delimiter < 0) throw new Error('Specify a check name and an explicit command after --.');
   const { values, positionals } = parseArgs({

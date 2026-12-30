@@ -1,23 +1,69 @@
 # AI Change Reviewer
 
-**The agent's patch passed. Will the changes you actually keep pass too?**
+**Get a second opinion from any assistant. Test the exact changes you keep.**
 
-Review files side by side, accept part of a change, and test that exact selection in a clean copy. If the selection fails, you can ask which omitted edits make your check pass again. The dashboard runs offline with no account, model or uploaded diff.
+An agent changes a payment retry limit and adds a debug log in the same file. Keep the retry change, leave out the logging change, then run your check against that selection in a clean copy. If it fails, AI Change Reviewer can test which omitted edits restore a pass.
+
+[![An offline checkout review with separate agent recommendations for a retry limit and a debug log. Both changes are pending, with their own Accept and Reject buttons.](docs/agent-review.png)](docs/agent-review.html)
+
+**[Download the example HTML](docs/agent-review.html)** and open it in a browser. The example has four notes on a synthetic checkout. Each recommendation sits beside the change it refers to. Only your decisions put edits into the exported patch.
 
 [![Tests](https://github.com/theihtishaam/ai-change-reviewer/actions/workflows/test.yml/badge.svg)](https://github.com/theihtishaam/ai-change-reviewer/actions/workflows/test.yml) [![Node 22+](https://img.shields.io/badge/node-22%2B-155b48)](https://nodejs.org/) [![License MIT](https://img.shields.io/badge/license-MIT-185456)](LICENSE) ![Zero runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-185456)
 
-## Review a change in your browser
+## Quick start with 1.3.0-rc.2
 
-**[Download the interactive demo](https://github.com/theihtishaam/ai-change-reviewer/releases/download/v1.2.0/review-dashboard.html)** and open it in your browser. The demo uses fictional files and works without installation. [See the release](https://github.com/theihtishaam/ai-change-reviewer/releases/tag/v1.2.0) · [View the test run](https://github.com/theihtishaam/ai-change-reviewer/actions/runs/52652597439)
-
-For your own project, use Node.js 22+ and Git. Install the tested 1.2.0 archive directly from GitHub, or run `node cli.mjs` in place of `acr` from a source checkout.
+Use Node.js 22 or newer and Git. Try the current GitHub checkout without installing dependencies.
 
 ```sh
-npm install --global https://github.com/theihtishaam/ai-change-reviewer/releases/download/v1.2.0/theihtisham-ai-change-reviewer-1.2.0.tgz
+git clone https://github.com/theihtishaam/ai-change-reviewer.git
+cd ai-change-reviewer
+node cli.mjs dashboard --demo
+```
+
+When the candidate is available on npm, install it with the `next` tag. To pin this version, replace `@theihtisham/ai-change-reviewer@next` with `@theihtisham/ai-change-reviewer@1.3.0-rc.2`.
+
+```sh
+npm install --global "@theihtisham/ai-change-reviewer@next"
+acr --version
 acr dashboard --demo
 ```
 
-Open the printed file URL. In the sample checkout, accept the retry limit change and reject the debug log. Switch to **Result** to see which lines will ship. Try **Undo**, attach a note and download the patch. The example includes a skipped test, a production setting and stale check evidence.
+Open the printed file URL. Press **A** for **Agent review**, preview the brief, then choose **Copy prompt**. Paste it into any assistant that accepts text and returns JSON. Paste its reply back into the dashboard and choose **Add notes**. Your decisions stay intact and **Undo** reverses the import.
+
+The dashboard works offline without a model or account. **Source sharing starts off.** The brief includes paths, change locations, findings and check counts. Inspect it before sharing, especially if you opt into changed lines and context.
+
+From a source checkout, substitute `node /path/to/ai-change-reviewer/cli.mjs` for `acr`. For the **stable 1.2.0** dashboard, use the [GitHub archive](https://github.com/theihtishaam/ai-change-reviewer/releases/download/v1.2.0/theihtisham-ai-change-reviewer-1.2.0.tgz) or its [standalone demo](https://github.com/theihtishaam/ai-change-reviewer/releases/download/v1.2.0/review-dashboard.html). Agent review and Bug Replay are new in the 1.3.0 candidate.
+
+## Choose how to review
+
+| Your setup | Start here |
+| --- | --- |
+| Chat, web or offline assistant | Try `acr handoff --demo` and the [two-note JSON example](docs/agent-review.md#exchange-json-from-a-terminal). No client integration is required. |
+| Local MCP client | Run `acr doctor --client codex`, then `acr config --client codex --root /path/to/git`. Substitute your [client ID](docs/agent-clients.md). |
+| Codex with restricted subprocess access | Use [authenticated loopback HTTP](docs/agent-review.md#codex-over-local-http). This path worked with Codex CLI 0.174.0 on Windows. |
+| Multiple coding agents | Add the optional Shadow Brain launcher to check project-local retry history when sharing is enabled. |
+
+All 13 generated launcher pairs passed a disposable Git fixture. [See exactly what was tested](docs/agent-review.md#compatibility-checks), including the separate Codex, Claude Code and OpenCode client checks.
+
+## Replay a real failure before accepting the test change
+
+An invoice should cost $33 after a coupon. A refactor charges $36. One edit restores the discount. The other accepts any positive total. With both changes, the invoice looks correct and the test passes. When Bug Replay brings the $36 result back, only the original check catches it.
+
+**[Open the measured invoice review](docs/bug-replay.html)** · [Run the five examples and inspect the trial rules](docs/bug-replay.md)
+
+![Offline replay showing the source edit catching the error twice and the revised test missing it twice](docs/bug-replay.png)
+
+Run the invoice demo with Git and Node.js 22.13 or newer.
+
+```sh
+acr replay --demo invoice --dashboard ../invoice.html
+```
+
+The demo runs real checks in disposable copies of a synthetic Git repository. Each source and test link jumps to its exact edit. The local workflow handles JSON output and SQLite inserts. The Python DBM recipe uses JSON readback. The review stays on your machine.
+
+## Review a change in your browser
+
+In the sample checkout, accept the retry limit change and reject the change containing the debug log. Switch to **Result** to see which lines will ship. Try **Undo**, attach a note and download the patch. The example includes a skipped test, a production setting and stale check evidence.
 
 [![Reviewing two separate edits to one checkout file, with one accepted and one rejected](https://raw.githubusercontent.com/theihtishaam/ai-change-reviewer/main/docs/dashboard.png)](https://github.com/theihtishaam/ai-change-reviewer/blob/main/docs/review-dashboard.html)
 
@@ -34,6 +80,8 @@ acr dashboard --base origin/main --allow src --allow test --require unit --out .
 | Split, Unified, Full file | Read changed lines in context, or expand both full versions. The highlighted text includes line numbers and missing final newlines. |
 | Accept / Reject | Decide by file or by change block (a Git hunk). Creations, deletions, renames and permission changes stay together. File decisions override their individual blocks. |
 | Result | Compare the original file to the version with only accepted edits. A rejected removal keeps the original lines. |
+| Agent review | Choose all edits or the current file. Copy a prompt, download a brief and import proposed notes. Review sensitive information before sharing. |
+| Bug Replay | In the 1.3.0 candidate, select two omitted edits, download a case template, run the explicit command and load the measured outcomes. |
 | Save review / Load review | Save decisions, file paths and notes as JSON. Load them into the same snapshot later. The browser keeps unsaved edits in memory only. |
 | Export patch | Preview and download just the accepted edits. Neither the working tree nor the Git index is changed. Apply the patch only to a clean copy of the displayed base after reviewing it. |
 
@@ -122,7 +170,7 @@ acr demo --format html --out sample-review.html
 
 Open `sample-review.html` in a browser. The sample has a passing lint check, a stale checkout test and a missing integration check. The agent also touched production settings outside its assignment.
 
-[![Sample report showing a scope violation, skipped test and stale checkout result](https://raw.githubusercontent.com/theihtishaam/ai-change-reviewer/main/docs/preview.png)](docs/preview.png)
+[![Sample report showing a scope violation, skipped test and stale checkout result](docs/preview.png)](docs/preview.png)
 
 ## Check a real change
 

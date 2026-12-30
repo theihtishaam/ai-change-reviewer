@@ -1,0 +1,4 @@
+{
+  "kind": "json",
+  "expected": { "sku": "A12", "available": 23 }
+}
