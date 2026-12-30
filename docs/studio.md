@@ -57,7 +57,7 @@ Use [activity reports](activity.md) to filter changes by date, source and label.
 
 Real Studio runs store local source snapshots, decisions, notes, test names and attribution. Keep the storage private. There is no encryption added by Studio. Operating-system access controls and encrypted disks are appropriate for sensitive work. To clear the stored records, open History and type the requested confirmation. Previously exported files remain separate.
 
-The server listens only on IPv4 loopback. Requests require the local host, matching browser origin and a random session credential delivered in the link fragment. Keep that link private. Do not forward the port. Browser tabs can see the current review while the server is running. The terminal closes the session with Ctrl+C. [Retention and supported restore operations](timeline.md).
+The server listens only on IPv4 loopback. Requests require the local host, matching browser origin and a random session credential delivered in the link fragment. The browser removes the credential from the visible address after loading. Use **Refresh** inside Studio to reopen the review, or reopen the complete terminal link after a browser reload. Keep that link private. Do not forward the port. Browser tabs can see the current review while the server is running. The terminal closes the session with Ctrl+C. [Retention and supported restore operations](timeline.md).
 
 ## Design and validation plan
 

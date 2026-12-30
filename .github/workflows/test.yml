@@ -24,3 +24,18 @@ jobs:
       - run: npm test
       - run: node cli.mjs demo --format json
       - run: npm pack --dry-run --ignore-scripts
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install a separate browser driver for disposable test projects
+        run: npm install --prefix "$RUNNER_TEMP/acr-browser" --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.66.1
+      - name: Check Studio, live review and visual reports in Chrome
+        run: ACR_BROWSER_TESTS="$RUNNER_TEMP/acr-browser/node_modules/playwright-core" node --test --test-concurrency=1 test/studio-browser.test.mjs test/live.test.mjs test/visual.test.mjs

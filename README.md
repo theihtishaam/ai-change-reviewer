@@ -346,4 +346,4 @@ Exit 0 means the command completed under the selected rules. A failed or stale `
 
 ## Development
 
-Run `npm test` with Node.js 22 or newer and Git 2.38+ on your PATH. Tests create disposable repositories. To include browser tests, set `ACR_BROWSER_TESTS` to an absolute path to a trusted Playwright installation with Chrome available. See [the visual guide](docs/visual.md) for browser requirements. Use `npm pack --dry-run --ignore-scripts` to inspect the package. [MIT License](LICENSE).
+Run `npm test` with Node.js 22 or newer and Git 2.38+ on your PATH. Tests create disposable repositories. Run the optional browser suite separately to avoid test-runner contention. Set `ACR_BROWSER_TESTS` to an absolute path to a trusted Playwright installation with Chrome available, then run `node --test --test-concurrency=1 test/studio-browser.test.mjs test/live.test.mjs test/visual.test.mjs`. See [the visual guide](docs/visual.md) for browser requirements. Use `npm pack --dry-run --ignore-scripts` to inspect the package. [MIT License](LICENSE).
